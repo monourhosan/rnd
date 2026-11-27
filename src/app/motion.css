@@ -45,6 +45,9 @@
     transform: translate3d(var(--closing-x, 0px), calc(var(--closing-y, 0px) + var(--closing-scroll, 0px)), 0);
     transition: transform 500ms cubic-bezier(.2,.65,.3,1);
   }
+  .site-bg-stream-1 { animation: bg-green-run 18s linear infinite; }
+  .site-bg-stream-2 { animation: bg-green-run 26s linear infinite; }
+  .site-bg-stream-3 { animation: bg-green-run-reverse 32s linear infinite; }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -78,4 +81,6 @@
 }
 @keyframes menu-enter { from { opacity: 0; translate: 20px 0; } to { opacity: 1; translate: 0 0; } }
 @keyframes backdrop-enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bg-green-run { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes bg-green-run-reverse { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
 @media (prefers-reduced-motion: reduce) { .click-feedback { display: none; } }
