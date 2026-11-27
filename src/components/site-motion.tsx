@@ -145,5 +145,100 @@ export function SiteMotion() {
     return () => { teardown(); preference.removeEventListener("change", setup); };
   }, [pathname]);
 
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let teardown = () => {};
+
+    function setupBgPointer() {
+      teardown();
+      if (preference.matches) return;
+
+      const bgFlow = document.querySelector<HTMLElement>(".site-bg-flow");
+      if (!bgFlow) return;
+
+      let targetX = window.innerWidth / 2;
+      let targetY = window.innerHeight / 2;
+      let currX = targetX;
+      let currY = targetY;
+      let trailX = targetX;
+      let trailY = targetY;
+      let targetPx = 0;
+      let targetPy = 0;
+      let currPx = 0;
+      let currPy = 0;
+      let targetLive = 0;
+      let currLive = 0;
+      let bgFrame = 0;
+
+      function stepBg() {
+        bgFrame = 0;
+        currX += (targetX - currX) * 0.09;
+        currY += (targetY - currY) * 0.09;
+        trailX += (targetX - trailX) * 0.038;
+        trailY += (targetY - trailY) * 0.038;
+        currPx += (targetPx - currPx) * 0.065;
+        currPy += (targetPy - currPy) * 0.065;
+        currLive += (targetLive - currLive) * 0.07;
+
+        bgFlow!.style.setProperty("--bg-mx", `${currX.toFixed(1)}px`);
+        bgFlow!.style.setProperty("--bg-my", `${currY.toFixed(1)}px`);
+        bgFlow!.style.setProperty("--bg-tx", `${trailX.toFixed(1)}px`);
+        bgFlow!.style.setProperty("--bg-ty", `${trailY.toFixed(1)}px`);
+        bgFlow!.style.setProperty("--bg-px", currPx.toFixed(4));
+        bgFlow!.style.setProperty("--bg-py", currPy.toFixed(4));
+        bgFlow!.style.setProperty("--bg-live", currLive.toFixed(3));
+
+        if (
+          Math.abs(targetX - currX) > 0.15 ||
+          Math.abs(targetY - currY) > 0.15 ||
+          Math.abs(targetX - trailX) > 0.15 ||
+          Math.abs(targetY - trailY) > 0.15 ||
+          Math.abs(targetPx - currPx) > 0.001 ||
+          Math.abs(targetPy - currPy) > 0.001 ||
+          Math.abs(targetLive - currLive) > 0.001
+        ) {
+          bgFrame = requestAnimationFrame(stepBg);
+        }
+      }
+
+      function scheduleStep() {
+        if (bgFrame === 0) bgFrame = requestAnimationFrame(stepBg);
+      }
+
+      function onBgMove(event: PointerEvent) {
+        targetX = event.clientX;
+        targetY = event.clientY;
+        targetPx = (event.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
+        targetPy = (event.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
+        targetLive = 1;
+        scheduleStep();
+      }
+
+      function onBgLeave() {
+        targetPx = 0;
+        targetPy = 0;
+        targetLive = 0.25;
+        scheduleStep();
+      }
+
+      window.addEventListener("pointermove", onBgMove, { passive: true });
+      document.documentElement.addEventListener("pointerleave", onBgLeave, { passive: true });
+
+      teardown = () => {
+        cancelAnimationFrame(bgFrame);
+        bgFrame = 0;
+        window.removeEventListener("pointermove", onBgMove);
+        document.documentElement.removeEventListener("pointerleave", onBgLeave);
+        ["--bg-mx", "--bg-my", "--bg-tx", "--bg-ty", "--bg-px", "--bg-py", "--bg-live"].forEach(prop =>
+          bgFlow.style.removeProperty(prop),
+        );
+      };
+    }
+
+    setupBgPointer();
+    preference.addEventListener("change", setupBgPointer);
+    return () => { teardown(); preference.removeEventListener("change", setupBgPointer); };
+  }, []);
+
   return <div ref={feedback} className="click-feedback" aria-hidden="true" />;
 }
