@@ -22,6 +22,11 @@ export default function Home() {
   return <>
     <ImageHero home photo={photos.hero} eyebrow="Social & market research · Bangladesh" title="Research that reflects reality." description="We help organizations understand people, communities, and markets, and turn evidence into clearer decisions." />
     <section className="home-highlights" aria-label="Mirror Metrics at a glance">
+      <svg className="highlights-rivers" viewBox="0 0 2400 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M0 70 C 200 30, 400 110, 600 70 S 1000 30, 1200 70 S 1600 110, 1800 70 S 2200 30, 2400 70" />
+        <path d="M0 110 C 220 70, 380 150, 600 110 S 980 70, 1200 110 S 1620 150, 1800 110 S 2180 70, 2400 110" />
+        <path d="M0 150 C 180 120, 420 185, 600 150 S 1020 115, 1200 150 S 1580 185, 1800 150 S 2220 115, 2400 150" />
+      </svg>
       <div className="container"><ul>{highlights.map(h => <li key={h.label}><strong>{h.value}</strong><span>{h.label}</span><small>{h.detail}</small></li>)}</ul></div>
     </section>
     <div className="home-content container">

@@ -9,7 +9,14 @@ const revealSelector = [
   ".insight-grid > article", ".people-grid > article", ".news-list > li",
   ".values-grid > article", ".process > li", ".service-detail", ".sector-detail",
   ".application-detail", ".article-body > section", ".closing", ".section-heading",
-  ".home-steps > li", ".bn-point-card", ".bn-intro-card", ".bn-closing-nav", ".bn-article-hero",
+  ".bn-point-card", ".bn-intro-card", ".bn-closing-nav", ".bn-article-hero",
+].join(",");
+
+/** Elements that receive --view (their position in the viewport) for scroll depth. */
+const depthSelector = [
+  ".reference-project-grid .photo", ".insight-card .photo", ".context-feature .photo",
+  ".sector-detail .photo", ".application-detail .photo", ".featured-insight .photo",
+  ".closing-background", ".home-highlights",
 ].join(",");
 
 export function SiteMotion() {
@@ -63,31 +70,61 @@ export function SiteMotion() {
       });
       if (main) mutations.observe(main, { childList: true, subtree: true });
 
-      // The closing photo drifts a few pixels with scroll for depth.
-      const closings = Array.from(document.querySelectorAll<HTMLElement>(".closing-background"));
+      // Scroll-linked effects. Every value is derived from the current scroll position,
+      // so each effect plays forward when scrolling down and reverses when scrolling up.
+      const root = document.documentElement;
+      root.dataset.scrollFx = "";
+      const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
       let scrollFrame = 0;
-      function updateClosingScroll() {
+      function updateScroll() {
         cancelAnimationFrame(scrollFrame);
         scrollFrame = requestAnimationFrame(() => {
-          for (const closing of closings) {
-            const bounds = closing.getBoundingClientRect();
-            if (bounds.bottom < 0 || bounds.top > window.innerHeight) continue;
-            const progress = (window.innerHeight / 2 - bounds.top - bounds.height / 2) / ((window.innerHeight + bounds.height) / 2);
-            closing.style.setProperty("--closing-scroll", `${Math.max(-1, Math.min(1, progress)) * 20}px`);
-          }
+          const vh = window.innerHeight;
+          const scrollable = root.scrollHeight - vh;
+          root.style.setProperty("--scroll-progress", scrollable > 0 ? (window.scrollY / scrollable).toFixed(4) : "0");
+
+          // Hero: 0 while the hero fills the screen, 1 once it has scrolled away.
+          document.querySelectorAll<HTMLElement>(".image-hero").forEach(hero => {
+            const bounds = hero.getBoundingClientRect();
+            hero.style.setProperty("--hero-scroll", clamp(-bounds.top / bounds.height, 0, 1).toFixed(4));
+          });
+
+          // Depth: -1 as an element enters at the bottom, 0 at the centre, 1 as it leaves at the top.
+          document.querySelectorAll<HTMLElement>(depthSelector).forEach(element => {
+            const bounds = element.getBoundingClientRect();
+            if (bounds.bottom < -100 || bounds.top > vh + 100) return;
+            const progress = (vh / 2 - bounds.top - bounds.height / 2) / ((vh + bounds.height) / 2);
+            element.style.setProperty("--view", clamp(progress, -1, 1).toFixed(4));
+          });
+
+          // Process timeline: the line draws in and each step lights up in turn.
+          document.querySelectorAll<HTMLElement>(".home-steps").forEach(steps => {
+            const bounds = steps.getBoundingClientRect();
+            const fill = clamp((vh * 0.85 - bounds.top) / (bounds.height + vh * 0.35), 0, 1);
+            steps.style.setProperty("--steps-fill", fill.toFixed(4));
+            const items = Array.from(steps.children);
+            items.forEach((item, index) => item.classList.toggle("is-active", fill > 0 && fill >= index / items.length));
+          });
         });
       }
-      window.addEventListener("scroll", updateClosingScroll, { passive: true });
-      window.addEventListener("resize", updateClosingScroll, { passive: true });
-      updateClosingScroll();
+      window.addEventListener("scroll", updateScroll, { passive: true });
+      window.addEventListener("resize", updateScroll, { passive: true });
+      updateScroll();
 
       teardown = () => {
         observer.disconnect();
         mutations.disconnect();
-        window.removeEventListener("scroll", updateClosingScroll);
-        window.removeEventListener("resize", updateClosingScroll);
+        window.removeEventListener("scroll", updateScroll);
+        window.removeEventListener("resize", updateScroll);
         cancelAnimationFrame(scrollFrame);
-        closings.forEach(closing => closing.style.removeProperty("--closing-scroll"));
+        delete root.dataset.scrollFx;
+        root.style.removeProperty("--scroll-progress");
+        document.querySelectorAll<HTMLElement>(`.image-hero, .home-steps, ${depthSelector}`).forEach(element => {
+          element.style.removeProperty("--hero-scroll");
+          element.style.removeProperty("--steps-fill");
+          element.style.removeProperty("--view");
+        });
+        document.querySelectorAll(".home-steps > .is-active").forEach(item => item.classList.remove("is-active"));
         animations.forEach(animation => animation.cancel());
         animations.clear();
       };
@@ -98,5 +135,5 @@ export function SiteMotion() {
     return () => { teardown(); preference.removeEventListener("change", setup); };
   }, [pathname]);
 
-  return null;
+  return <div className="scroll-progress" aria-hidden="true" />;
 }

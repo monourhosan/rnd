@@ -41,10 +41,7 @@
   .cycle-number, .purpose-graphic i { transition: transform 250ms ease, box-shadow 250ms ease; }
   .mobile-dialog[open] { animation: menu-enter 240ms cubic-bezier(.2,.65,.3,1); }
   .mobile-dialog[open]::backdrop { animation: backdrop-enter 240ms ease; }
-  .closing-background-image {
-    transform: translate3d(0, var(--closing-scroll, 0px), 0);
-    transition: transform 500ms cubic-bezier(.2,.65,.3,1);
-  }
+  .closing-background-image { transform: translate3d(0, calc(var(--view, 0) * 26px), 0); }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -97,3 +94,83 @@
 
 @keyframes menu-enter { from { opacity: 0; translate: 20px 0; } to { opacity: 1; translate: 0 0; } }
 @keyframes backdrop-enter { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== Scroll-linked motion =====
+   SiteMotion sets these variables from the scroll position and adds [data-scroll-fx] to <html>
+   only when motion is allowed, so everything below plays forward on the way down and reverses
+   on the way up. Without JS or with reduced motion the page stays fully static. */
+
+/* Reading progress bar along the top edge. */
+.scroll-progress { display: none; }
+[data-scroll-fx] .scroll-progress {
+  display: block;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  height: 3px;
+  background: linear-gradient(90deg, var(--teal), var(--blue));
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+/* Hero depth: the photo moves slower than the page; the headline lifts and fades away. */
+[data-scroll-fx] :is(.image-hero > .photo img, .hero-motion-media) {
+  scale: 1.15;
+  translate: 0 calc(var(--hero-scroll, 0) * 40px);
+}
+[data-scroll-fx] .image-hero-content {
+  transform: translateY(calc(var(--hero-scroll, 0) * -48px));
+  opacity: calc(1 - var(--hero-scroll, 0) * 1.15);
+}
+
+/* Photo depth: images shift a little inside their frames as they pass through the screen. */
+[data-scroll-fx] :is(.reference-project-grid, .insight-card, .context-feature, .sector-detail, .application-detail, .featured-insight) .photo img {
+  scale: 1.12;
+  translate: 0 calc(var(--view, 0) * 16px);
+}
+
+/* River lines in the navy "at a glance" strip glide sideways with the scroll. */
+.home-highlights { position: relative; overflow: hidden; }
+.home-highlights > .container { position: relative; z-index: 1; }
+.highlights-rivers {
+  position: absolute;
+  top: 0;
+  left: -140px;
+  width: calc(100% + 280px);
+  height: 100%;
+  fill: none;
+  stroke: #8fe0d9;
+  stroke-width: 1.2;
+  opacity: .16;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+}
+.highlights-rivers path { vector-effect: non-scaling-stroke; }
+.highlights-rivers path:nth-child(2) { opacity: .7; }
+.highlights-rivers path:nth-child(3) { opacity: .45; }
+[data-scroll-fx] .highlights-rivers { translate: calc(var(--view, 0) * -120px) 0; }
+
+/* "How we work" timeline: a navy line draws across the steps and each step lights up. */
+[data-scroll-fx] .home-steps { position: relative; }
+[data-scroll-fx] .home-steps li { border-top-color: var(--line); }
+[data-scroll-fx] .home-steps::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: 2px;
+  background: var(--navy);
+  transform: scaleX(var(--steps-fill, 0));
+  transform-origin: left;
+}
+[data-scroll-fx] .home-steps li::before { z-index: 2; background: #b9c6cb; transition: background-color 300ms ease, transform 300ms ease; }
+[data-scroll-fx] .home-steps li > * { opacity: .4; transition: opacity 400ms ease; }
+[data-scroll-fx] .home-steps li.is-active::before { background: var(--teal); transform: scale(1.25); }
+[data-scroll-fx] .home-steps li.is-active > * { opacity: 1; }
+@media (max-width: 767px) {
+  [data-scroll-fx] .home-steps li { border-left-color: var(--line); }
+  [data-scroll-fx] .home-steps::before { width: 2px; height: 100%; transform: scaleY(var(--steps-fill, 0)); transform-origin: top; }
+}
