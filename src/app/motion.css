@@ -60,23 +60,28 @@
   }
   .mobile-dialog nav a:hover { transform: translateX(4px); }
 
-  /* Soft brand-coloured highlight under the cursor inside cards (position set by SiteMotion). */
-  :is(.reference-services article > a, .bn-point-card, .sector-next, .contact-steps, .field-motion-display) {
-    position: relative;
-    isolation: isolate;
-  }
-  :is(.reference-services article > a, .bn-point-card, .sector-next, .contact-steps, .field-motion-display)::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 350ms ease;
-    background: radial-gradient(380px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(33 173 179 / 9%), transparent 65%);
-  }
-  :is(.reference-services article > a, .bn-point-card, .sector-next, .contact-steps, .field-motion-display):hover::before { opacity: 1; }
+}
+
+/* Restrained card hover: a thin navy rule draws across the top, the card lifts slightly
+   with a soft neutral shadow, and the arrow nudges forward. No cursor tracking. */
+.reference-services article > a, .bn-point-card { position: relative; overflow: hidden; }
+.reference-services article > a::before, .bn-point-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--navy);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+.reference-services article > a:is(:hover, :focus-visible)::before, .bn-point-card:hover::before { transform: scaleX(1); }
+.reference-services article > a:is(:hover, :focus-visible) { border-color: #9fb0b8; box-shadow: 0 14px 32px rgb(16 46 67 / 9%); }
+.reference-services article > a:is(:hover, :focus-visible) h3 { color: var(--navy); }
+.reference-services article > a:is(:hover, :focus-visible) .service-more { color: var(--navy); }
+@media (prefers-reduced-motion: no-preference) {
+  .reference-services article > a::before, .bn-point-card::before { transition: transform 380ms cubic-bezier(.2,.65,.3,1); }
+  .reference-services article > a { transition: border-color 250ms ease, box-shadow 300ms ease; }
 }
 
 /* Page hero photos settle gently into place on load instead of following the mouse. */

@@ -12,12 +12,6 @@ const revealSelector = [
   ".home-steps > li", ".bn-point-card", ".bn-intro-card", ".bn-closing-nav", ".bn-article-hero",
 ].join(",");
 
-/** Cards that show a soft highlight under the cursor (see .spotlight-card styles). */
-const spotlightSelector = [
-  ".reference-services article > a", ".bn-point-card", ".sector-next",
-  ".contact-steps", ".field-motion-display",
-].join(",");
-
 export function SiteMotion() {
   const pathname = usePathname();
 
@@ -69,22 +63,6 @@ export function SiteMotion() {
       });
       if (main) mutations.observe(main, { childList: true, subtree: true });
 
-      // Soft highlight that follows the cursor inside a card, for precise pointers only.
-      let spotFrame = 0;
-      function onSpotMove(event: PointerEvent) {
-        if (event.pointerType !== "mouse" || !(event.target instanceof Element)) return;
-        const card = event.target.closest<HTMLElement>(spotlightSelector);
-        if (!card) return;
-        cancelAnimationFrame(spotFrame);
-        spotFrame = requestAnimationFrame(() => {
-          const bounds = card.getBoundingClientRect();
-          card.style.setProperty("--spot-x", `${event.clientX - bounds.left}px`);
-          card.style.setProperty("--spot-y", `${event.clientY - bounds.top}px`);
-        });
-      }
-      const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-      if (finePointer) document.addEventListener("pointermove", onSpotMove, { passive: true });
-
       // The closing photo drifts a few pixels with scroll for depth.
       const closings = Array.from(document.querySelectorAll<HTMLElement>(".closing-background"));
       let scrollFrame = 0;
@@ -106,8 +84,6 @@ export function SiteMotion() {
       teardown = () => {
         observer.disconnect();
         mutations.disconnect();
-        document.removeEventListener("pointermove", onSpotMove);
-        cancelAnimationFrame(spotFrame);
         window.removeEventListener("scroll", updateClosingScroll);
         window.removeEventListener("resize", updateClosingScroll);
         cancelAnimationFrame(scrollFrame);
