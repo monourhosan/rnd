@@ -42,7 +42,7 @@
   .mobile-dialog[open] { animation: menu-enter 240ms cubic-bezier(.2,.65,.3,1); }
   .mobile-dialog[open]::backdrop { animation: backdrop-enter 240ms ease; }
   .closing-background-image {
-    transform: translate3d(var(--closing-x, 0px), calc(var(--closing-y, 0px) + var(--closing-scroll, 0px)), 0);
+    transform: translate3d(0, var(--closing-scroll, 0px), 0);
     transition: transform 500ms cubic-bezier(.2,.65,.3,1);
   }
 }
@@ -59,23 +59,36 @@
     box-shadow: 0 5px 14px rgb(16 46 67 / 12%);
   }
   .mobile-dialog nav a:hover { transform: translateX(4px); }
-  .image-hero > .photo img {
-    transform: translate(var(--hero-x, 0px), var(--hero-y, 0px)) scale(1.04);
-    transition: transform 600ms cubic-bezier(.2,.65,.3,1);
+
+  /* Soft brand-coloured highlight under the cursor inside cards (position set by SiteMotion). */
+  :is(.reference-services article > a, .bn-point-card, .sector-next, .contact-steps, .field-motion-display) {
+    position: relative;
+    isolation: isolate;
   }
+  :is(.reference-services article > a, .bn-point-card, .sector-next, .contact-steps, .field-motion-display)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 350ms ease;
+    background: radial-gradient(380px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(33 173 179 / 9%), transparent 65%);
+  }
+  :is(.reference-services article > a, .bn-point-card, .sector-next, .contact-steps, .field-motion-display):hover::before { opacity: 1; }
 }
 
-.click-feedback {
-  position: fixed;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--deep-teal);
-  border-radius: 50%;
-  background: rgb(33 173 179 / 8%);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 100;
+/* Page hero photos settle gently into place on load instead of following the mouse. */
+@media (prefers-reduced-motion: no-preference) {
+  .image-hero > .photo img { animation: hero-settle 1800ms cubic-bezier(.2,.65,.3,1) both; }
+  .image-hero-content > * { animation: hero-rise 900ms cubic-bezier(.2,.65,.3,1) both; }
+  .image-hero-content > :nth-child(2) { animation-delay: 80ms; }
+  .image-hero-content > :nth-child(3) { animation-delay: 160ms; }
+  .image-hero-content > :nth-child(4) { animation-delay: 240ms; }
 }
+@keyframes hero-settle { from { transform: scale(1.06); } to { transform: scale(1); } }
+@keyframes hero-rise { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+
 @keyframes menu-enter { from { opacity: 0; translate: 20px 0; } to { opacity: 1; translate: 0 0; } }
 @keyframes backdrop-enter { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .click-feedback { display: none; } }

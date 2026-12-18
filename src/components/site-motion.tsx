@@ -4,12 +4,18 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 const revealSelector = [
-  ".image-hero-content", ".page-intro", ".purpose-banner", ".home-section",
+  ".page-intro", ".purpose-banner", ".home-section",
   ".reference-project-grid > article", ".reference-services > article",
   ".insight-grid > article", ".people-grid > article", ".news-list > li",
   ".values-grid > article", ".process > li", ".service-detail", ".sector-detail",
   ".application-detail", ".article-body > section", ".closing", ".section-heading",
   ".home-steps > li", ".bn-point-card", ".bn-intro-card", ".bn-closing-nav", ".bn-article-hero",
+].join(",");
+
+/** Cards that show a soft highlight under the cursor (see .spotlight-card styles). */
+const spotlightSelector = [
+  ".reference-services article > a", ".bn-point-card", ".sector-next",
+  ".contact-steps", ".field-motion-display",
 ].join(",");
 
 export function SiteMotion() {
@@ -63,36 +69,23 @@ export function SiteMotion() {
       });
       if (main) mutations.observe(main, { childList: true, subtree: true });
 
-      // A few pixels of image movement, without changing text or hit targets.
-      const heroCleanups: (() => void)[] = [];
-      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-        document.querySelectorAll<HTMLElement>(".image-hero, .closing-background").forEach(hero => {
-          const closing = hero.matches(".closing-background");
-          const prefix = closing ? "--closing" : "--hero";
-          let frame = 0;
-          function move(event: PointerEvent) {
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => {
-              const bounds = hero.getBoundingClientRect();
-              hero.style.setProperty(`${prefix}-x`, `${(event.clientX - bounds.left - bounds.width / 2) / bounds.width * (closing ? 28 : 16)}px`);
-              hero.style.setProperty(`${prefix}-y`, `${(event.clientY - bounds.top - bounds.height / 2) / bounds.height * (closing ? 20 : 12)}px`);
-            });
-          }
-          function reset() {
-            cancelAnimationFrame(frame);
-            hero.style.removeProperty(`${prefix}-x`);
-            hero.style.removeProperty(`${prefix}-y`);
-          }
-          hero.addEventListener("pointermove", move, { passive: true });
-          hero.addEventListener("pointerleave", reset);
-          heroCleanups.push(() => {
-            hero.removeEventListener("pointermove", move);
-            hero.removeEventListener("pointerleave", reset);
-            reset();
-          });
+      // Soft highlight that follows the cursor inside a card, for precise pointers only.
+      let spotFrame = 0;
+      function onSpotMove(event: PointerEvent) {
+        if (event.pointerType !== "mouse" || !(event.target instanceof Element)) return;
+        const card = event.target.closest<HTMLElement>(spotlightSelector);
+        if (!card) return;
+        cancelAnimationFrame(spotFrame);
+        spotFrame = requestAnimationFrame(() => {
+          const bounds = card.getBoundingClientRect();
+          card.style.setProperty("--spot-x", `${event.clientX - bounds.left}px`);
+          card.style.setProperty("--spot-y", `${event.clientY - bounds.top}px`);
         });
       }
+      const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      if (finePointer) document.addEventListener("pointermove", onSpotMove, { passive: true });
 
+      // The closing photo drifts a few pixels with scroll for depth.
       const closings = Array.from(document.querySelectorAll<HTMLElement>(".closing-background"));
       let scrollFrame = 0;
       function updateClosingScroll() {
@@ -113,7 +106,8 @@ export function SiteMotion() {
       teardown = () => {
         observer.disconnect();
         mutations.disconnect();
-        heroCleanups.forEach(cleanup => cleanup());
+        document.removeEventListener("pointermove", onSpotMove);
+        cancelAnimationFrame(spotFrame);
         window.removeEventListener("scroll", updateClosingScroll);
         window.removeEventListener("resize", updateClosingScroll);
         cancelAnimationFrame(scrollFrame);
@@ -127,100 +121,6 @@ export function SiteMotion() {
     preference.addEventListener("change", setup);
     return () => { teardown(); preference.removeEventListener("change", setup); };
   }, [pathname]);
-
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let teardown = () => {};
-
-    function setupBgPointer() {
-      teardown();
-      if (preference.matches) return;
-
-      const flow = document.querySelector<HTMLElement>(".site-bg-flow");
-      if (!flow) return;
-
-      let targetX = -200;
-      let targetY = -200;
-      let currX = targetX;
-      let currY = targetY;
-      let trailX = targetX;
-      let trailY = targetY;
-      let targetLive = 0;
-      let currLive = 0;
-      let hasMoved = false;
-      let bgFrame = 0;
-
-      function stepBg() {
-        bgFrame = 0;
-        currX += (targetX - currX) * 0.16;
-        currY += (targetY - currY) * 0.16;
-        trailX += (targetX - trailX) * 0.08;
-        trailY += (targetY - trailY) * 0.08;
-        currLive += (targetLive - currLive) * 0.12;
-
-        if (targetLive === 0 && currLive <= 0.003) {
-          currLive = 0;
-          hasMoved = false;
-        }
-
-        flow!.style.setProperty("--bg-mx", `${currX.toFixed(1)}px`);
-        flow!.style.setProperty("--bg-my", `${currY.toFixed(1)}px`);
-        flow!.style.setProperty("--bg-tx", `${trailX.toFixed(1)}px`);
-        flow!.style.setProperty("--bg-ty", `${trailY.toFixed(1)}px`);
-        flow!.style.setProperty("--bg-live", currLive.toFixed(3));
-
-        if (
-          Math.abs(targetX - currX) > 0.1 ||
-          Math.abs(targetY - currY) > 0.1 ||
-          Math.abs(targetX - trailX) > 0.1 ||
-          Math.abs(targetY - trailY) > 0.1 ||
-          Math.abs(targetLive - currLive) > 0.002
-        ) {
-          bgFrame = requestAnimationFrame(stepBg);
-        }
-      }
-
-      function scheduleStep() {
-        if (bgFrame === 0) bgFrame = requestAnimationFrame(stepBg);
-      }
-
-      function onBgMove(event: PointerEvent) {
-        targetX = event.clientX;
-        targetY = event.clientY;
-        if (!hasMoved) {
-          hasMoved = true;
-          currX = targetX;
-          currY = targetY;
-          trailX = targetX;
-          trailY = targetY;
-        }
-        targetLive = 1;
-        scheduleStep();
-      }
-
-      function onBgLeave() {
-        targetLive = 0;
-        scheduleStep();
-      }
-
-      window.addEventListener("pointermove", onBgMove, { passive: true });
-      document.documentElement.addEventListener("pointerleave", onBgLeave, { passive: true });
-
-      teardown = () => {
-        cancelAnimationFrame(bgFrame);
-        bgFrame = 0;
-        window.removeEventListener("pointermove", onBgMove);
-        document.documentElement.removeEventListener("pointerleave", onBgLeave);
-        ["--bg-mx", "--bg-my", "--bg-tx", "--bg-ty", "--bg-live"].forEach(prop =>
-          flow.style.removeProperty(prop),
-        );
-      };
-    }
-
-    setupBgPointer();
-    preference.addEventListener("change", setupBgPointer);
-    return () => { teardown(); preference.removeEventListener("change", setupBgPointer); };
-  }, []);
 
   return null;
 }
