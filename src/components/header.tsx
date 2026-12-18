@@ -2,13 +2,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
-import { navigation } from "@/config/site";
+import { useEffect, useRef, useState } from "react";
+import { bengaliLink, contactLink, primaryNav, whatWeDo } from "@/config/site";
+
+const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
 
 export function Header() {
   const pathname = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const dropdown = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [openFor, setOpenFor] = useState(pathname);
+  // Close the dropdown whenever the route changes.
+  if (openFor !== pathname) { setOpenFor(pathname); setMenuOpen(false); }
+  const groupActive = whatWeDo.some(n => isActive(pathname, n.href));
+
   function closeMenu() {
     dialog.current?.close();
     document.body.style.overflow = "";
@@ -21,13 +30,36 @@ export function Header() {
     trigger.current?.setAttribute("aria-expanded", "false");
     return () => { document.body.style.overflow = ""; };
   }, [pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onPointer(event: PointerEvent) { if (!dropdown.current?.contains(event.target as Node)) setMenuOpen(false); }
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      dropdown.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    }
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onPointer); document.removeEventListener("keydown", onKey); };
+  }, [menuOpen]);
+
   return <header className="site-header">
     <div className="header-inner">
       <Link href="/" className="brand" aria-label="Mirror Metrics home">
         <Image src="/brand/eye-mark.webp" width={72} height={43} alt="" priority />
         <span><strong>Mirror Metrics<span className="brand-dot">.</span></strong><small>RESEARCH & CONSULTANCY</small></span>
       </Link>
-      <nav aria-label="Main navigation" className="desktop-nav">{navigation.map(n => <Link key={n.href} href={n.href} aria-current={pathname === n.href ? "page" : undefined}>{n.label}</Link>)}<Link href="/kajer-dhara" className="header-work-btn" aria-current={pathname === "/kajer-dhara" ? "page" : undefined}>Our Work</Link></nav>
+      <nav aria-label="Main navigation" className="desktop-nav">
+        <div className="nav-dropdown" ref={dropdown} onMouseLeave={() => setMenuOpen(false)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setMenuOpen(false); }}>
+          <button type="button" className={`nav-dropdown-toggle${groupActive ? " is-active" : ""}`} aria-expanded={menuOpen} aria-controls="what-we-do-menu" onClick={event => setMenuOpen(open => event.detail === 0 ? !open : true)} onMouseEnter={() => setMenuOpen(true)}>What we do<span className="nav-caret" aria-hidden="true" /></button>
+          <div id="what-we-do-menu" className="nav-dropdown-panel" hidden={!menuOpen}>
+            {whatWeDo.map(n => <Link key={n.href} href={n.href} aria-current={isActive(pathname, n.href) ? "page" : undefined} onClick={() => setMenuOpen(false)}><strong>{n.label}</strong><span>{n.description}</span></Link>)}
+          </div>
+        </div>
+        {primaryNav.map(n => <Link key={n.href} href={n.href} aria-current={isActive(pathname, n.href) ? "page" : undefined}>{n.label}</Link>)}
+        <Link href={bengaliLink.href} lang="bn" className="lang-link" aria-label="বাংলায় পড়ুন: কাজের ধারা" aria-current={isActive(pathname, bengaliLink.href) ? "page" : undefined}>{bengaliLink.label}</Link>
+        <Link href={contactLink.href} className="header-cta" aria-current={isActive(pathname, contactLink.href) ? "page" : undefined}>{contactLink.label}</Link>
+      </nav>
       <button ref={trigger} className="menu-button" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false" onClick={() => { dialog.current?.showModal(); document.body.style.overflow = "hidden"; trigger.current?.setAttribute("aria-expanded", "true"); }}>Menu <span aria-hidden="true">☰</span></button>
     </div>
     <dialog id="mobile-menu" ref={dialog} className="mobile-dialog" aria-label="Navigation menu" onClose={closeMenu} onCancel={event => { event.preventDefault(); closeMenu(); }} onKeyDown={event => {
@@ -39,7 +71,14 @@ export function Header() {
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     }}>
       <div className="menu-top"><span className="eyebrow">Explore Mirror Metrics</span><button onClick={closeMenu} aria-label="Close navigation menu">Close ×</button></div>
-      <nav aria-label="Mobile navigation">{[...navigation, { label: "Our approach", href: "/approach" }, { label: "Sectors", href: "/sectors" }, { label: "Our Work", href: "/kajer-dhara" }].map((n, i) => <Link key={n.href} href={n.href} onClick={closeMenu} aria-current={pathname === n.href ? "page" : undefined}><span className="menu-number">0{i + 1}</span>{n.label}<span aria-hidden="true">↗</span></Link>)}</nav>
+      <p className="menu-group-label">What we do</p>
+      <nav aria-label="What we do">{whatWeDo.map(n => <Link key={n.href} href={n.href} onClick={closeMenu} aria-current={isActive(pathname, n.href) ? "page" : undefined}>{n.label}<span aria-hidden="true">↗</span></Link>)}</nav>
+      <p className="menu-group-label">Mirror Metrics</p>
+      <nav aria-label="Mobile navigation">{[{ label: "Home", href: "/" }, ...primaryNav].map(n => <Link key={n.href} href={n.href} onClick={closeMenu} aria-current={(n.href === "/" ? pathname === "/" : isActive(pathname, n.href)) ? "page" : undefined}>{n.label}<span aria-hidden="true">↗</span></Link>)}</nav>
+      <div className="menu-actions">
+        <Link href={contactLink.href} className="button" onClick={closeMenu}>{contactLink.label}<span aria-hidden="true">↗</span></Link>
+        <Link href={bengaliLink.href} lang="bn" className="menu-lang" onClick={closeMenu}>বাংলায় পড়ুন · {bengaliLink.description}</Link>
+      </div>
     </dialog>
   </header>;
 }

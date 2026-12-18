@@ -134,10 +134,6 @@
   .field-motion-info p{font-size:13px;margin-bottom:18px}
 }
 
-/* Header 'Our Work' Blue Button */
-.header-work-btn, .bn-lang-link{display:inline-flex;align-items:center;padding:8px 18px;background:#1b5693;border:1px solid #1b5693;border-radius:4px;font-size:11px!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase;color:white!important;margin-left:8px;transition:all 180ms ease;box-shadow:0 2px 8px rgb(27 86 147 / 28%)}
-.header-work-btn:hover, .bn-lang-link:hover{background:#134170;border-color:#134170;color:white!important;box-shadow:0 4px 14px rgb(27 86 147 / 38%);transform:translateY(-1px)}
-.header-work-btn[aria-current], .bn-lang-link[aria-current]{background:var(--navy);border-color:var(--navy);color:white!important}
 
 /* Bengali Methodology & Perspectives Page */
 .bn-hero h1{font-size:clamp(34px,4.5vw,56px);letter-spacing:-.02em}
@@ -225,7 +221,55 @@ p{font-size:16px;line-height:1.7}
 .lead{font-size:19px}
 .eyebrow{font-size:12px}
 .brand small{font-size:8px;letter-spacing:.16em}
-@media(min-width:1200px){.desktop-nav{gap:30px}.desktop-nav a{font-size:13px;letter-spacing:.08em}.header-work-btn{font-size:12px!important}}
+@media(min-width:1200px){.desktop-nav{gap:30px}.desktop-nav a,.nav-dropdown-toggle{font-size:13px;letter-spacing:.08em}}
+
+/* Header: grouped navigation, language switch and primary action */
+.desktop-nav{flex-wrap:nowrap;max-width:none}
+.nav-dropdown{position:relative}
+.nav-dropdown-toggle{display:inline-flex;align-items:center;gap:8px;padding:8px 0;border:0;background:none;color:var(--navy);font-family:var(--font-heading),Arial,sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;line-height:1.8;white-space:nowrap}
+.nav-dropdown-toggle:hover,.nav-dropdown-toggle.is-active{color:var(--deep-teal)}
+.nav-caret{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}
+.nav-dropdown-toggle[aria-expanded=true] .nav-caret{transform:translateY(1px) rotate(-135deg)}
+.nav-dropdown-panel{position:absolute;top:100%;left:-24px;z-index:60;width:320px;padding:10px;margin-top:10px;background:white;border:1px solid var(--line);border-radius:8px;box-shadow:0 18px 40px rgb(16 46 67 / 14%)}
+.nav-dropdown-panel::before{content:"";position:absolute;inset:-12px 0 auto;height:12px}
+.nav-dropdown-panel[hidden]{display:none}
+.desktop-nav .nav-dropdown-panel a{display:block;padding:12px 14px;border-radius:6px;text-transform:none;letter-spacing:0;white-space:normal;line-height:1.4}
+.desktop-nav .nav-dropdown-panel a::after,.desktop-nav .lang-link::after,.desktop-nav .header-cta::after{display:none}
+.nav-dropdown-panel a strong{display:block;font-size:15px;color:var(--navy)}
+.nav-dropdown-panel a span{display:block;margin-top:3px;font-family:var(--font-sans),Arial,sans-serif;font-size:13px;font-weight:400;color:var(--muted)}
+.nav-dropdown-panel a:hover,.nav-dropdown-panel a[aria-current]{background:var(--mist)}
+.nav-dropdown-panel a:hover strong,.nav-dropdown-panel a[aria-current] strong{color:var(--deep-teal)}
+.desktop-nav .lang-link{padding:5px 12px;border:1px solid var(--line);border-radius:999px;font-family:'Hind Siliguri','Nirmala UI',var(--font-sans),sans-serif;font-size:14px;letter-spacing:0;text-transform:none;line-height:1.5}
+.desktop-nav .lang-link:hover,.desktop-nav .lang-link[aria-current]{border-color:var(--teal);background:var(--mist);color:var(--deep-teal)}
+.desktop-nav .header-cta{padding:10px 20px;border-radius:4px;background:var(--navy);color:white;letter-spacing:.06em}
+.desktop-nav .header-cta:hover{background:var(--deep-teal);color:white}
+.desktop-nav .header-cta[aria-current]{background:var(--deep-teal);color:white}
+@media(min-width:1024px) and (max-width:1199px){.desktop-nav{gap:18px}.desktop-nav a,.nav-dropdown-toggle{font-size:11px;letter-spacing:.08em}.desktop-nav .header-cta{padding:9px 14px}}
+
+/* Mobile menu groups */
+.menu-group-label{margin:22px 0 4px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--deep-teal)}
+.menu-top+.menu-group-label{margin-top:0}
+.mobile-dialog nav a[aria-current]{color:var(--deep-teal)}
+.menu-actions{display:flex;flex-direction:column;align-items:stretch;gap:16px;margin-top:30px}
+.menu-actions .button{justify-content:space-between}
+.menu-lang{font-size:16px;color:var(--navy);text-decoration:underline;text-underline-offset:4px}
+
+/* Section tabs (What we do) */
+.section-nav{border-bottom:1px solid var(--line);background:rgb(255 255 255 / 92%)}
+.section-nav .container{display:flex;align-items:center;gap:28px;overflow-x:auto}
+.section-nav-label{flex-shrink:0;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.section-nav ul{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.section-nav a{display:inline-flex;align-items:center;min-height:56px;padding:0 14px;border-bottom:3px solid transparent;font-size:15px;font-weight:700;color:var(--navy);white-space:nowrap}
+.section-nav a:hover{color:var(--deep-teal)}
+.section-nav a[aria-current]{border-bottom-color:var(--teal);color:var(--deep-teal)}
+@media(max-width:767px){.section-nav-label{display:none}.section-nav .container{gap:0}.section-nav a{padding:0 10px;font-size:14px;min-height:50px}}
+
+/* Sectors */
+.sector-question{margin-top:18px}
+.sector-question .eyebrow{margin-bottom:6px;font-size:11px}
+.sector-question>p:last-child{font-size:17px;line-height:1.55;font-style:italic;margin:0}
+.sector-next{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:60px;padding:28px 32px;background:var(--paper);border:1px solid var(--line);border-radius:6px}
+.sector-next p{margin:0;font-size:17px;color:var(--navy);font-weight:600}
 .button{border-radius:4px;font-size:14px}
 .text-link{font-size:15px}
 .page-intro>p,.intro-summary>p{font-size:18px;max-width:780px}

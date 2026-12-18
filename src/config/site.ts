@@ -8,13 +8,21 @@ export const site = {
   address: "",
   socialLinks: [] as { label: string; url: string }[],
 };
-export const navigation = [
-  { label: "Services", href: "/services" },
-  { label: "About", href: "/about" },
-  { label: "Applications", href: "/work" },
-  { label: "Insights", href: "/insights" },
-  { label: "Contact", href: "/contact" },
+export type NavLink = { label: string; href: string; description?: string };
+/** "What we do" pages: shown as a dropdown in the header and as tabs on each page. */
+export const whatWeDo: NavLink[] = [
+  { label: "Services", href: "/services", description: "Social, market and evaluation research" },
+  { label: "Sectors", href: "/sectors", description: "Where our research focuses" },
+  { label: "Our approach", href: "/approach", description: "How we design and deliver research" },
 ];
+/** Top-level links that follow the "What we do" menu. */
+export const primaryNav: NavLink[] = [
+  { label: "Our work", href: "/work" },
+  { label: "Insights", href: "/insights" },
+  { label: "About", href: "/about" },
+];
+export const contactLink: NavLink = { label: "Contact us", href: "/contact" };
+export const bengaliLink: NavLink = { label: "বাংলা", href: "/kajer-dhara", description: "কাজের ধারা" };
 export const publicOrigin = (() => {
   try { const url = new URL(site.url); return url.protocol === "https:" && !/^(localhost|127\.)/.test(url.hostname) ? url.origin : undefined; }
   catch { return undefined; }
