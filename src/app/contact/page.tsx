@@ -10,8 +10,13 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
   const { interest } = await searchParams;
   const selected = interestIds.includes(interest as typeof interestIds[number]) ? interest! : "";
   return <>
-    <PageIntro title="Let’s talk." text="Tell us what you’d like to understand." />
+    <PageIntro eyebrow="Contact" title="Let’s talk." text="Tell us what you’d like to understand. Share as much or as little as you know: a clear question is a good start, and we can shape the rest together." />
     <section className="container contact-layout"><aside><PhotoBlock photo={photos.rural} priority />
+      <div className="contact-steps"><p className="eyebrow">What happens next</p><ol>
+        <li><strong>We read your enquiry</strong><span>A member of our team reviews your question and context.</span></li>
+        <li><strong>We arrange a conversation</strong><span>We talk through the decision you need to make and what evidence would help.</span></li>
+        <li><strong>We propose an approach</strong><span>You receive a suggested design, methods, and next steps.</span></li>
+      </ol></div>
       <p>Based in Bangladesh.</p>{site.email && <a className="text-link" href={"mailto:" + site.email}>{site.email} ↗</a>}
     </aside><ContactForm ready={contactReady()} defaultInterest={selected} /></section>
   </>;

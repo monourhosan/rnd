@@ -1,19 +1,21 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { motionScenes, heroMotion, type MotionScene } from "@/content/images";
 
-export function HeroMotionPhoto() {
-  const [reducedMotion, setReducedMotion] = useState(false);
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+function subscribeReducedMotion(onChange: () => void) {
+  const media = window.matchMedia(reducedMotionQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(reducedMotionQuery).matches, () => false);
+}
 
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(media.matches);
-    const listener = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    media.addEventListener("change", listener);
-    return () => media.removeEventListener("change", listener);
-  }, []);
+export function HeroMotionPhoto() {
+  const reducedMotion = usePrefersReducedMotion();
 
   return (
     <div className="hero-motion-container" aria-hidden="true">
@@ -45,15 +47,7 @@ export function HeroMotionPhoto() {
 
 export function FieldMotionShowcase() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [prefersReduced, setPrefersReduced] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReduced(media.matches);
-    const listener = (e: MediaQueryListEvent) => setPrefersReduced(e.matches);
-    media.addEventListener("change", listener);
-    return () => media.removeEventListener("change", listener);
-  }, []);
+  const prefersReduced = usePrefersReducedMotion();
 
   const activeScene: MotionScene = motionScenes[currentIndex];
 

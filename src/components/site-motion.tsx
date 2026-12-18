@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 const revealSelector = [
@@ -9,12 +9,11 @@ const revealSelector = [
   ".insight-grid > article", ".people-grid > article", ".news-list > li",
   ".values-grid > article", ".process > li", ".service-detail", ".sector-detail",
   ".application-detail", ".article-body > section", ".closing", ".section-heading",
-  ".bn-point-card", ".bn-intro-card", ".bn-closing-nav", ".bn-article-hero",
+  ".home-steps > li", ".bn-point-card", ".bn-intro-card", ".bn-closing-nav", ".bn-article-hero",
 ].join(",");
 
 export function SiteMotion() {
   const pathname = usePathname();
-  const feedback = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -63,21 +62,6 @@ export function SiteMotion() {
         }
       });
       if (main) mutations.observe(main, { childList: true, subtree: true });
-
-      let clickAnimation: Animation | undefined;
-      function onPress(event: PointerEvent) {
-        if (event.button !== 0 || !(event.target instanceof Element)) return;
-        const control = event.target.closest("a[href],button,input,select,textarea");
-        if (!control || control.matches(":disabled,[aria-disabled=true]") || !feedback.current) return;
-        clickAnimation?.cancel();
-        feedback.current.style.left = `${event.clientX}px`;
-        feedback.current.style.top = `${event.clientY}px`;
-        clickAnimation = animate(feedback.current, [
-          { opacity: .45, transform: "translate(-50%,-50%) scale(.25)" },
-          { opacity: 0, transform: "translate(-50%,-50%) scale(1.15)" },
-        ], { duration: 420, easing: "ease-out" });
-      }
-      document.addEventListener("pointerdown", onPress, { passive: true });
 
       // A few pixels of image movement, without changing text or hit targets.
       const heroCleanups: (() => void)[] = [];
@@ -129,7 +113,6 @@ export function SiteMotion() {
       teardown = () => {
         observer.disconnect();
         mutations.disconnect();
-        document.removeEventListener("pointerdown", onPress);
         heroCleanups.forEach(cleanup => cleanup());
         window.removeEventListener("scroll", updateClosingScroll);
         window.removeEventListener("resize", updateClosingScroll);
@@ -239,5 +222,5 @@ export function SiteMotion() {
     return () => { teardown(); preference.removeEventListener("change", setupBgPointer); };
   }, []);
 
-  return <div ref={feedback} className="click-feedback" aria-hidden="true" />;
+  return null;
 }
