@@ -6,6 +6,7 @@ import { SiteMotion } from "@/components/site-motion";
 import { site, publicOrigin } from "@/config/site";
 import "./globals.css";
 import "./motion.css";
+import "./live.css";
 const sans = Open_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const serif = Raleway({ subsets: ["latin"], variable: "--font-heading", display: "swap" });
 export const metadata: Metadata = {

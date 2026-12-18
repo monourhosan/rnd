@@ -70,6 +70,26 @@ export function SiteMotion() {
       });
       if (main) mutations.observe(main, { childList: true, subtree: true });
 
+      // Numbers marked with data-count count up from zero the first time they are seen.
+      const countFrames = new Set<number>();
+      const counters = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          counters.unobserve(entry.target);
+          const element = entry.target as HTMLElement;
+          const target = Number(element.dataset.count);
+          const start = performance.now();
+          const step = (now: number) => {
+            const t = Math.min(1, (now - start) / 1400);
+            element.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
+            if (t < 1) countFrames.add(requestAnimationFrame(step));
+          };
+          element.textContent = "0";
+          countFrames.add(requestAnimationFrame(step));
+        }
+      }, { threshold: .6 });
+      document.querySelectorAll("[data-count]").forEach(element => counters.observe(element));
+
       // Scroll-linked effects. Every value is derived from the current scroll position,
       // so each effect plays forward when scrolling down and reverses when scrolling up.
       const root = document.documentElement;
@@ -114,6 +134,9 @@ export function SiteMotion() {
       teardown = () => {
         observer.disconnect();
         mutations.disconnect();
+        counters.disconnect();
+        countFrames.forEach(frame => cancelAnimationFrame(frame));
+        document.querySelectorAll<HTMLElement>("[data-count]").forEach(element => { element.textContent = element.dataset.count ?? element.textContent; });
         window.removeEventListener("scroll", updateScroll);
         window.removeEventListener("resize", updateScroll);
         cancelAnimationFrame(scrollFrame);

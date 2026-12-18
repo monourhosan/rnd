@@ -8,6 +8,7 @@ import { applications } from "@/content/applications";
 import { pageMetadata } from "@/lib/metadata";
 import { LatestNews } from "@/components/latest-news";
 import { FieldMotionShowcase } from "@/components/field-motion";
+import { SampleField } from "@/components/live-graphics";
 
 export const metadata = pageMetadata("Research that reflects reality", "Thoughtful social and market research in Bangladesh. Understand people, communities, and markets through clear, actionable evidence.", "/");
 
@@ -27,12 +28,13 @@ export default function Home() {
         <path d="M0 110 C 220 70, 380 150, 600 110 S 980 70, 1200 110 S 1620 150, 1800 110 S 2180 70, 2400 110" />
         <path d="M0 150 C 180 120, 420 185, 600 150 S 1020 115, 1200 150 S 1580 185, 1800 150 S 2220 115, 2400 150" />
       </svg>
-      <div className="container"><ul>{highlights.map(h => <li key={h.label}><strong>{h.value}</strong><span>{h.label}</span><small>{h.detail}</small></li>)}</ul></div>
+      <div className="container"><ul>{highlights.map(h => <li key={h.label}><strong data-count={/^\d+$/.test(h.value) ? h.value : undefined}>{h.value}</strong><span>{h.label}</span><small>{h.detail}</small></li>)}</ul></div>
     </section>
     <div className="home-content container">
       <section className="home-approach home-section" id="perspective">
-        <div><p className="eyebrow">Who we are</p><h2>People. Context. Evidence.</h2><p>Mirror Metrics is a Bangladesh-based social and market research organization. We explore how people experience communities, markets, and services, and help organizations make decisions grounded in local context.</p></div>
-        <TextLink href="/about">About us</TextLink>
+        <div><p className="eyebrow">Who we are</p><h2>People. Context. Evidence.</h2><p>Mirror Metrics is a Bangladesh-based social and market research organization. We explore how people experience communities, markets, and services, and help organizations make decisions grounded in local context.</p>
+          <TextLink href="/about">About us</TextLink></div>
+        <SampleField />
       </section>
       <section className="home-section home-capabilities">
         <div className="home-section-head"><div><p className="eyebrow">What we do</p><h2>Research services</h2></div><TextLink href="/services">All services</TextLink></div>
