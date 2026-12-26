@@ -58,9 +58,9 @@ const pictures: Record<AnswerPicture, (c: CanvasRenderingContext2D) => void> = {
   price(c) { c.font = "700 14px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("25/-", 0, -16.8); },
 };
 
-/** An example market study: a team visits shops and markets in six districts, and each district is shaded by its result. */
+/** An example market study: a team visits shops and markets in six districts, and each district is shaded by its result. The whole country stays in view. */
 const trip: Trip = {
-  id: "market", stops, legs: marketLegs, total, unit: "shoppers", zoom: [2.3, 2.7], visiting: "Asking shoppers in",
+  id: "market", stops, legs: marketLegs, total, unit: "shoppers", visiting: "Asking shoppers in",
   collected: filled => filled.reduce((sum, f) => sum + f * shoppersPerStop, 0),
   detail: i => `${stops[i].wouldBuy}% of ${shoppersPerStop} shoppers would buy it`,
   tag: i => `${stops[i].wouldBuy}%`,
@@ -102,10 +102,10 @@ export function MarketRoute() {
   return <TripMap trip={trip} note="Invented figures: shoppers who would buy the juice" intro={<>
     <h2 id="market-heading">Would people buy it?</h2>
     <p>Follow a team testing a new mango juice, from the shops of Dhaka to Cumilla, Chattogram and beyond. At every stop they also ask {shoppersPerStop} shoppers if they would buy it. Keep scrolling to drive.</p>
-    <p className="fine-print">An example study. The juice, the trip and all the numbers are invented. <a href="#sectors-heading">Skip the trip</a></p>
+    <p className="fine-print">An example study. The juice, the trip and all the numbers are invented. <a href="#closing-heading">Skip the trip</a></p>
   </>} end={<>
     <h3>{number.format(total)} shoppers later, a clear place to start</h3>
     <p>In this example, {first.city} ({first.wouldBuy}%) and {second.city} ({second.wouldBuy}%) are ready for the new juice. {lowest.city} ({lowest.wouldBuy}%) still needs a reason to switch.</p>
-    <Link href="/services#market-consumer-research" className="button button-gold">Market research</Link>
+    <Link href="/contact?interest=market-consumer-research" className="button button-gold">Ask about your product</Link>
   </>} />;
 }

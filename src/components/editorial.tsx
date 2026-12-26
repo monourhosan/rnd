@@ -49,7 +49,7 @@ export function ScrollWords({ children }: { children: string }) {
 export function CallToAction() {
   return <section className="closing on-dark">
     <LoopVideo clip={clips.crowd} sizes="100vw" />
-    <div className="container"><h2>Better decisions start with evidence.</h2><p>Tell us what you need to find out. A clear question is a good start, and we can shape the rest together.</p>
+    <div className="container"><h2 id="closing-heading">Better decisions start with evidence.</h2><p>Tell us what you need to find out. A clear question is a good start, and we can shape the rest together.</p>
       <Link href="/contact" className="button button-gold">Discuss your project</Link></div>
   </section>;
 }

@@ -30,8 +30,8 @@ export type Trip = {
   legs: Waypoint[][];
   total: number;
   unit: string;
-  /** How much closer than the whole country the map is at a stop, on wide and on small screens. */
-  zoom: [number, number];
+  /** How much closer than the whole country the map is at a stop, on wide and on small screens. Leave it out to keep the whole country in view. */
+  zoom?: [number, number];
   /** "Interviewing in", followed by the city. */
   visiting: string;
   collected(filled: number[]): number;
@@ -103,10 +103,12 @@ export function TripMap({ trip, intro, end, note }: { trip: Trip; intro: ReactNo
       const step = Math.min(Math.floor(p), last - 1);
       const share = ease(clamp((p - step - dwell) / (1 - dwell * 2)));
       const wide = window.innerWidth >= 900;
-      const top = wide ? 84 : 0;
-      const centre = { x: wide ? W * .7 : W / 2, y: top + (H - top) * (wide ? .5 : .57) };
-      const fit = Math.min((wide ? W * .56 : W) / mapSize.width, (H - top) / mapSize.height) * (wide ? .87 : .92);
-      const close = fit * trip.zoom[wide ? 0 : 1], middle: [number, number] = [mapSize.width / 2, mapSize.height / 2];
+      const whole = !trip.zoom;
+      // The whole country has to clear the header, and on small screens the status above and the note below it.
+      const top = wide ? 84 : whole ? 38 : 0, room = H - top - (whole && !wide ? 34 : 0);
+      const centre = { x: wide ? W * .7 : W / 2, y: top + room * (wide || whole ? .5 : .57) };
+      const fit = Math.min((wide ? W * .56 : W) / mapSize.width, room / mapSize.height) * (whole ? .97 : wide ? .87 : .92);
+      const close = fit * (trip.zoom?.[wide ? 0 : 1] ?? 1), middle: [number, number] = [mapSize.width / 2, mapSize.height / 2];
 
       // Where the team is, and what the camera does.
       let at = cities[0], by: Travel = "road", heading = 1, travelled = 0;
@@ -114,7 +116,7 @@ export function TripMap({ trip, intro, end, note }: { trip: Trip; intro: ReactNo
       const home = step === last - 1;
       let zoom = step === 0 ? mix(fit, close, share) : home ? mix(close, fit, share) : close - (close - fit * 1.35) * Math.sin(Math.PI * share);
       let focus: [number, number] = step === 0 ? [mix(middle[0], at[0], share), mix(middle[1], at[1], share)] : home ? [mix(at[0], middle[0], share), mix(at[1], middle[1], share)] : [at[0], at[1]];
-      if (motion.matches) { zoom = fit; focus = middle; }
+      if (motion.matches || whole) { zoom = fit; focus = middle; }
       const screen = ([x, y]: [number, number]): [number, number] => [centre.x + (x - focus[0]) * zoom, centre.y + (y - focus[1]) * zoom];
       // Without motion the map jumps from stop to stop, so each stop shows its finished count.
       const filled = stops.map((_, i) => motion.matches ? Number(p >= i + 1) : clamp((p - (i + 1) + dwell) / (dwell * 2)));
@@ -145,7 +147,9 @@ export function TripMap({ trip, intro, end, note }: { trip: Trip; intro: ReactNo
       c!.restore();
 
       // Names and people keep one size on screen, whatever the zoom.
-      const [mx, my] = screen(at), size = wide ? 1.25 : 1.05;
+      const [mx, my] = screen(at), size = whole ? (wide ? 1.1 : .82) : wide ? 1.25 : 1.05;
+      // How near the vehicle comes before a name makes way, and over what distance it does so.
+      const reach = whole ? (wide ? 74 : 44) : wide ? 100 : 64, over = whole ? (wide ? 38 : 20) : wide ? 50 : 30;
       c!.textBaseline = "middle"; c!.textAlign = "left";
       stops.forEach((_, i) => {
         const [x, y] = screen(cities[i]);
@@ -169,11 +173,17 @@ export function TripMap({ trip, intro, end, note }: { trip: Trip; intro: ReactNo
         const gap = Math.hypot(mx - clamp(mx, left ? beside : x, left ? x : beside + resting.width), my - y);
         // The city left behind lets go of the team, so two close cities do not both keep a large name.
         const release = i === step - 1 ? 1 - ease(clamp((share - .6) / .4)) : 1;
-        const here = current ? ease(clamp((wide ? 100 : 64) - gap, 0, wide ? 50 : 30) / (wide ? 50 : 30)) * release : 0;
+        const here = current ? ease(clamp(reach - gap, 0, over) / over) * release : 0;
         const px = mix(wide ? 16 : 14, wide ? 22 : 19, here), label = here > 0 ? measure(px) : resting;
         const tx = mix(beside, x - label.width / 2, here), ty = y + 31 * here;
+        // A name that the people at work, or the large name below them, would half cover steps aside until they leave.
+        const meets = (x0: number, x1: number, y0: number, y1: number) => tx < x1 && tx + label.width > x0 && ty + 9 > y0 && ty - 9 < y1;
+        const covered = whole && i !== nearest - 1 && (meets(mx - 40 * size, mx + 50 * size, my - 92 * size, my - 8 * size) || meets(mx - 58, mx + 58, my + 20, my + 42));
+        const shows = covered ? 1 - parked : 1;
+        c!.globalAlpha = shows;
         c!.lineWidth = 4; c!.strokeStyle = "rgba(10,36,51,.85)"; c!.strokeText(stop.city, tx, ty); c!.fillStyle = here > .5 || filled[i] > 0 ? "#ffffff" : "#d3e2e6"; c!.fillText(stop.city, tx, ty);
-        if (tagged) { c!.globalAlpha = tagged; c!.strokeText(tag, tx + label.name + px * .4, ty); c!.fillStyle = "#f6b835"; c!.fillText(tag, tx + label.name + px * .4, ty); c!.globalAlpha = 1; }
+        if (tagged) { c!.globalAlpha = tagged * shows; c!.strokeText(tag, tx + label.name + px * .4, ty); c!.fillStyle = "#f6b835"; c!.fillText(tag, tx + label.name + px * .4, ty); }
+        c!.globalAlpha = 1;
       });
       if (parked > 0) { c!.save(); c!.translate(mx, my - 22 * size); c!.scale(size * parked, size * parked); painter.scene(c!, nearest - 1, filled[nearest - 1]); c!.restore(); }
 
@@ -212,7 +222,7 @@ export function TripMap({ trip, intro, end, note }: { trip: Trip; intro: ReactNo
     return () => { cancelAnimationFrame(frame); sizes.disconnect(); views.disconnect(); window.removeEventListener("scroll", update); };
   }, [trip]);
 
-  return <section className="route on-dark" id={trip.id} aria-labelledby={`${trip.id}-heading`} ref={root}>
+  return <section className={`route on-dark${trip.zoom ? "" : " route-whole"}`} id={trip.id} aria-labelledby={`${trip.id}-heading`} ref={root}>
     <div className="route-stage" aria-hidden="true">
       <canvas ref={canvas} />
       {note && <p className="route-note">{note}</p>}

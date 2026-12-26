@@ -2,7 +2,7 @@ import type { Waypoint } from "../lib/route";
 import type { DistrictId } from "./districts";
 
 /**
- * The example market study on the homepage. The towns are real places on real roads, simplified, but the product, the trip,
+ * The example market study on the Services page. The towns are real places on real roads, simplified, but the product, the trip,
  * the questions and every number are invented. The page says so; keep that wording if you change the content.
  */
 export type AnswerPicture = "choice" | "shelf" | "words" | "stars" | "packs" | "price";
@@ -17,7 +17,7 @@ export const marketStops: MarketStop[] = [
   { city: "Cumilla", bn: "কুমিল্লা", district: "cumilla", lat: 23.46, lon: 91.18, questionBn: "সপ্তাহে কত বোতল জুস বিক্রি হয়?", question: "How many bottles of juice do you sell in a week?", method: "Shelf counts in neighbourhood shops", answer: "shelf", wouldBuy: 57 },
   { city: "Chattogram", bn: "চট্টগ্রাম", district: "chattogram", lat: 22.36, lon: 91.8, questionBn: "দোকানে নতুন পণ্য তোলার আগে কী দেখেন?", question: "What do you look at before you stock a new product?", method: "Interviews with wholesalers", answer: "words", wouldBuy: 52 },
   { city: "Jashore", bn: "যশোর", district: "jashore", lat: 23.17, lon: 89.21, questionBn: "স্বাদটা কেমন লাগল?", question: "How did you like the taste?", method: "Taste test with families", answer: "stars", wouldBuy: 66, labelLeft: true },
-  { city: "Bogura", bn: "বগুড়া", district: "bogura", lat: 24.85, lon: 89.37, questionBn: "কোন প্যাকেটটা আগে চোখে পড়ল?", question: "Which pack caught your eye first?", method: "Group discussion about the pack", answer: "packs", wouldBuy: 71 },
+  { city: "Bogura", bn: "বগুড়া", district: "bogura", lat: 24.85, lon: 89.37, questionBn: "কোন প্যাকেটটা আগে চোখে পড়ল?", question: "Which pack caught your eye first?", method: "Group discussion about the pack", answer: "packs", wouldBuy: 71, labelLeft: true },
   { city: "Tangail", bn: "টাঙ্গাইল", district: "tangail", lat: 24.25, lon: 89.92, questionBn: "দাম ২৫ টাকা হলে কিনবেন?", question: "Would you buy it for 25 taka?", method: "Price test at a weekly market", answer: "price", wouldBuy: 61, labelLeft: true },
 ];
 
