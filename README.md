@@ -49,7 +49,7 @@ Copy `.env.example` to `.env.local` for local values. Never commit `.env.local` 
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Real HTTPS production origin for canonicals, sitemap, share URLs and indexing; absent/local values keep indexing disabled |
+| `NEXT_PUBLIC_SITE_URL` | Optional. HTTPS address for canonicals, sitemap, share URLs and indexing. When it is absent or local, the live Vercel deployment uses its own production domain; preview and local copies stay out of search engines |
 | `CONTACT_TO_EMAIL` | Verified recipient, server-only |
 | `CONTACT_FROM_EMAIL` | Bare verified sender email, server-only |
 | `RESEND_API_KEY` | Resend key, server-only |
@@ -81,7 +81,7 @@ git push -u origin main
 
 Do not add secrets or tokens to the URL or source. In Vercel select **Add New → Project → Import Git Repository**, select this repository, choose **Next.js**, Node **24**, and `npm run build`. Leave the output directory at its Next.js default. Deploy without contact secrets if delivery is not ready.
 
-After Vercel returns the real HTTPS URL, set `NEXT_PUBLIC_SITE_URL` to that origin and redeploy to enable public canonical URLs, sitemap and indexing. Add verified contact values only after sender verification and privacy review. Run through [LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md).
+The live deployment takes its public address from Vercel, which turns on canonical URLs, the sitemap, share pictures and indexing. This needs the Vercel project setting that gives access to System Environment Variables, which is on by default for new projects. Set `NEXT_PUBLIC_SITE_URL` only to use a different address. Add verified contact values only after sender verification and privacy review. Run through [LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md).
 
 ## Owner inputs still needed
 
