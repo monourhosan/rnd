@@ -4,6 +4,8 @@
 - Review all proposed capabilities and sectors against the organization's actual capacity.
 - Review editorials and explicitly illustrative scenarios; no completed project claims are made.
 - Review contextual stock images and release limitations in IMAGE_CREDITS.md. Add owner-cleared fieldwork, health/education, or women-enterprise photos if needed.
+- Review the Creative Commons footage and its credits in IMAGE_CREDITS.md. Replace it with your own fieldwork footage when you have consented material.
+- Check the division populations in `src/content/divisions.ts` against the Bangladesh Bureau of Statistics report you prefer to cite.
 - Provide a verified contact email and privacy contact; configure Resend only when sender and recipient are ready.
 - Establish actual enquiry-retention and access practices. Review the privacy statement against deployment settings before public use.
 - Configure host/provider spam protection. The application throttle is instance-local and is not a distributed abuse-prevention system.

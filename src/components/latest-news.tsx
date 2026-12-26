@@ -49,7 +49,7 @@ export function LatestNews() {
     };
   }, []);
 
-  return <section className="home-section home-news" aria-labelledby="news-heading">
+  return <section className="home-news" aria-labelledby="news-heading">
     <div className="news-heading">
       <h2 id="news-heading">In the news</h2>
     </div>

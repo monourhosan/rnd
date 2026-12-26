@@ -35,7 +35,7 @@ The tests exercise enquiry validation and honest delivery configuration without 
 
 ## Included
 
-Home, About, Services (six linked sections), Sectors (eight areas), Approach, Illustrative Applications (six scenarios), Insights (four full original articles and detail URLs), Contact, Privacy, 404, metadata, sitemap, robots, icons and social image. Shared responsive navigation uses a native modal dialog for focus containment and Escape handling. Images are local WebP assets served through `next/image`; font files are self-hosted by `next/font`.
+Home, About, Services (six linked sections), Sectors (eight areas), Approach, Illustrative Applications (six scenarios), Insights (four full original articles and detail URLs), Contact, a Bengali page (কাজের ধারা), Privacy, Photo and video credits, 404, metadata, sitemap, robots, icons and social image. Shared responsive navigation uses a native modal dialog for focus containment and Escape handling. Images are local WebP assets served through `next/image`; font files are self-hosted by `next/font`.
 
 No clients, project outcomes, personnel, contact details, dates of publication or achievements have been fabricated. The work scenarios are explicitly illustrative. The articles are house editorials, not empirical study reports.
 

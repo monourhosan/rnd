@@ -1,18 +1,14 @@
-import { PageIntro, PhotoBlock, CallToAction } from "@/components/editorial";
-import { photos } from "@/content/images";
+import { PageHero, PhotoBlock, CallToAction } from "@/components/editorial";
+import { clips } from "@/content/clips";
 import { applications } from "@/content/applications";
 import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata("Our work", "Illustrative research scenarios showing how Mirror Metrics approaches real questions. These are not completed client projects.", "/work");
 export default function Work() {
   return <>
-    <PageIntro image={photos.boats} eyebrow="Our work · Research applications" title="Questions worth exploring." text="Illustrative scenarios showing how we would approach real questions. These are not completed client projects." />
-    <section className="container applications-list">{applications.map((a, i) => <article id={a.id} className="application-detail" key={a.id}>
-      <PhotoBlock photo={a.image} priority={i === 0} /><div>
-        <p className="eyebrow">{a.category}</p><h2>{a.title}</h2><p>{a.question}</p>
-        <details className="content-details"><summary>Approach & potential use</summary><dl>
-          <dt>Approach</dt><dd>{a.approach}</dd><dt>Potential use</dt><dd>{a.decision}</dd>
-        </dl></details>
-      </div>
+    <PageHero clip={clips.river} title="Questions worth exploring" text="Six example scenarios that show how we would approach a real question. They are not completed client projects." />
+    <section className="container application-list">{applications.map(a => <article id={a.id} className="application-detail" key={a.id} data-reveal>
+      <div className="application-title"><PhotoBlock photo={a.image} sizes="(max-width: 767px) 100vw, 420px" /><h2>{a.title}</h2><p>{a.category}</p></div>
+      <dl><div className="application-question"><dt>Question</dt><dd>{a.question}</dd></div><div><dt>How we would study it</dt><dd>{a.approach}</dd></div><div><dt>What you could decide</dt><dd>{a.decision}</dd></div></dl>
     </article>)}</section>
     <CallToAction />
   </>;

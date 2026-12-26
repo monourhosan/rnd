@@ -1,38 +1,64 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Photo } from "@/content/images";
+import { clips, type Clip } from "@/content/clips";
 import { insights, readingTime } from "@/content/insights";
-import { photos } from "@/content/images";
-import { HeroMotionPhoto } from "@/components/field-motion";
 import type { NavLink } from "@/config/site";
-import { HeroInsightCard } from "@/components/live-graphics";
+import { LoopVideo, VideoToggle } from "./loop-video";
+import { Reflection } from "./reflection";
 
-export function Arrow({ diagonal = false }: { diagonal?: boolean }) { return <span className="arrow" aria-hidden="true">{diagonal ? "↗" : "↗"}</span>; }
-export function TextLink({ href, children, light = false }: { href: string; children: React.ReactNode; light?: boolean }) { return <Link href={href} className={`text-link${light ? " light" : ""}`}>{children}<Arrow /></Link>; }
-export function PhotoBlock({ photo, className = "", priority = false, sizes = "(max-width: 767px) 100vw, 50vw" }: { photo: Photo; className?: string; priority?: boolean; sizes?: string }) { return <div className={`photo ${className}`}><Image src={photo.src} alt={photo.alt} fill sizes={sizes} priority={priority} /></div>; }
-export function ImageHero({ title, photo, eyebrow, description, home = false }: { title: React.ReactNode; photo: Photo; eyebrow?: string; description?: string; home?: boolean }) {
-  return <section className={`image-hero${home ? " home-image-hero" : ""}`}>{home ? <HeroMotionPhoto /> : <PhotoBlock photo={photo} priority sizes="100vw" />}<div className="image-hero-content">{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h1>{title}</h1>{description && <p className="hero-description">{description}</p>}{home && <div className="hero-actions"><Link href="/contact" className="button button-light">Discuss your project<Arrow /></Link><TextLink href="/services">Explore our services</TextLink></div>}</div>{home && <HeroInsightCard />}</section>;
+export function TextLink({ href, children }: { href: string; children: React.ReactNode }) { return <Link href={href} className="text-link">{children}</Link>; }
+
+export function PhotoBlock({ photo, className = "", preload = false, sizes = "(max-width: 767px) 100vw, 50vw" }: { photo: Photo; className?: string; preload?: boolean; sizes?: string }) {
+  return <div className={`photo ${className}`}><Image src={photo.src} alt={photo.alt} fill sizes={sizes} preload={preload} /></div>;
 }
-export function PageIntro({ eyebrow, title, text, image }: { eyebrow?: string; title: React.ReactNode; text?: string; image?: Photo }) { return image ? <><ImageHero title={title} photo={image} eyebrow={eyebrow} />{text && <div className="intro-summary container"><p>{text}</p></div>}</> : <section className="page-intro container">{eyebrow && <div className="eyebrow"><span className="tiny-square" />{eyebrow}</div>}<h1>{title}</h1>{text && <p>{text}</p>}</section>; }
-/** Tabs linking the pages of one section, e.g. Services / Sectors / Our approach. */
-export function SectionNav({ label, links, current }: { label: string; links: NavLink[]; current: string }) {
-  return <nav className="section-nav" aria-label={label}><div className="container"><span className="section-nav-label">{label}</span><ul>{links.map(n => <li key={n.href}><Link href={n.href} aria-current={n.href === current ? "page" : undefined}>{n.label}</Link></li>)}</ul></div></nav>;
-}
-export function SectionHeading({ eyebrow, title, text, href, link }: { eyebrow: string; title: React.ReactNode; text?: string; href?: string; link?: string }) { return <div className="section-heading"><div><p className="eyebrow">{eyebrow}</p><h2>{title}</h2>{text && <p className="section-description">{text}</p>}</div>{href && <TextLink href={href}>{link}</TextLink>}</div>; }
-export function InsightCard({ article }: { article: (typeof insights)[number] }) { return <article className="insight-card"><Link href={`/insights/${article.slug}`} className="card-image-link" aria-label={`Read ${article.title}`}><PhotoBlock photo={article.image} /></Link><div className="card-meta"><span>{article.category}</span><span>{readingTime(article)}</span></div><h3><Link href={`/insights/${article.slug}`}>{article.title}<Arrow /></Link></h3></article>; }
-export function CallToAction() {
-  return <section className="closing closing-background">
-    <div className="closing-background-image" aria-hidden="true"><Image src={photos.closing.src} alt="" fill sizes="100vw" /></div>
-    <div className="closing-content container"><h2>Better decisions start with evidence.</h2><TextLink href="/contact">Discuss your project</TextLink></div>
+
+/** Page opening: footage or a photograph, mirrored below the waterline as data points. */
+export function PageHero({ title, text, clip, photo, children, bn = false }: { title: React.ReactNode; text?: string; clip?: Clip; photo?: Photo; children?: React.ReactNode; bn?: boolean }) {
+  return <section className="page-hero over-video" lang={bn ? "bn" : undefined}>
+    <div className="hero-media" data-reflect-source>
+      {clip ? <LoopVideo clip={clip} sizes="100vw" preload hd /> : photo && <Image src={photo.src} alt={photo.alt} fill sizes="100vw" preload />}
+    </div>
+    <Reflection />
+    <div className="hero-shade" aria-hidden="true" />
+    <div className="container page-hero-copy"><h1>{title}</h1>{text && <p>{text}</p>}{children}</div>
+    {clip && <div className="container page-hero-credit"><VideoToggle bn={bn} /><span>{bn && clip.placeBn ? <>{clip.placeBn}। ভিডিও: </> : <>{clip.place}. Filmed by </>}{clip.by}, <Link href="/credits">{clip.license}</Link></span></div>}
   </section>;
 }
+
+/** Page opening without a picture, for reference pages and forms. */
+export function PageIntro({ title, text }: { title: React.ReactNode; text?: string }) {
+  return <section className="page-intro container"><h1>{title}</h1>{text && <p className="lead">{text}</p>}</section>;
+}
+
+/** Tabs linking the pages of one section, e.g. Services / Sectors / Our approach. */
+export function SectionNav({ label, links, current }: { label: string; links: NavLink[]; current: string }) {
+  return <nav className="section-nav" aria-label={label}><div className="container"><ul>{links.map(n => <li key={n.href}><Link href={n.href} aria-current={n.href === current ? "page" : undefined}>{n.label}</Link></li>)}</ul></div></nav>;
+}
+
+export function InsightCard({ article }: { article: (typeof insights)[number] }) {
+  return <article className="insight-card" data-reveal><Link href={`/insights/${article.slug}`}><PhotoBlock photo={article.image} sizes="(max-width: 767px) 100vw, 400px" /><h3>{article.title}</h3></Link><p className="card-meta">{article.category} · {readingTime(article)}</p></article>;
+}
+
+/** Splits a sentence into words that light up as the reader scrolls. Plain text without JavaScript. */
+export function ScrollWords({ children }: { children: string }) {
+  const words = children.split(" ");
+  return <p className="scroll-words" data-progress style={{ "--n": words.length } as React.CSSProperties}>{words.map((word, i) => <span key={i} style={{ "--i": i } as React.CSSProperties}>{word}{i < words.length - 1 ? " " : ""}</span>)}</p>;
+}
+
+export function CallToAction() {
+  return <section className="closing on-dark">
+    <LoopVideo clip={clips.crowd} sizes="100vw" />
+    <div className="container"><h2>Better decisions start with evidence.</h2><p>Tell us what you need to find out. A clear question is a good start, and we can shape the rest together.</p>
+      <Link href="/contact" className="button button-gold">Discuss your project</Link></div>
+  </section>;
+}
+
 export const steps = [
-  { title: "Understand", full: "Understand", text: "Define the question and decision." },
-  { title: "Design", full: "Design", text: "Choose methods that fit." },
-  { title: "Engage", full: "Engage", text: "Listen and collect with care." },
-  { title: "Analyze", full: "Analyze", text: "Verify data and examine patterns." },
-  { title: "Translate", full: "Translate", text: "Turn findings into clear insights." },
-  { title: "Learn", full: "Learn", text: "Agree practical next steps." },
+  { title: "Understand", text: "Define the question and the decision it serves." },
+  { title: "Design", text: "Choose methods and a sample that fit." },
+  { title: "Engage", text: "Listen and collect with care." },
+  { title: "Analyze", text: "Verify the data and examine patterns." },
+  { title: "Translate", text: "Turn findings into clear insights." },
+  { title: "Learn", text: "Agree practical next steps." },
 ];
-export function ApproachSteps({ detailed = false }: { detailed?: boolean }) { return <ol className={`process${detailed ? " detailed" : ""}`}>{steps.map((s, i) => <li key={s.title}><span className="step-number">0{i + 1}</span><h3>{detailed ? s.full : s.title}</h3><p>{s.text}</p></li>)}</ol>; }
-export function ResearchCycle() { return <div className="research-cycle"><ol aria-label="Research process" className="cycle-track">{steps.map((s, i) => <li key={s.title}><span className="cycle-number">0{i + 1}</span><strong>{s.title}</strong><span>{s.text}</span></li>)}</ol><div className="cycle-feedback"><span aria-hidden="true">↶</span>Learning informs every stage<span aria-hidden="true">↵</span></div><div className="evidence-strip"><span>A clear question</span><span>A thoughtful method</span><span>Dependable evidence</span><span>Useful next steps</span></div></div>; }

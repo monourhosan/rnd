@@ -1,16 +1,37 @@
-# Reference-led design revision
+# Design revision, December 2026
 
-The owner directly requested a closer reproduction of https://www.dalbergdesign.com/ after seeing the first build. The live reference was inspected at desktop size, including its homepage and service-page compositions.
+This replaces the November design. The owner asked for a full change of visuals, layout, user experience and animation, with ideas taken from strong research firms and with real video. Any people shown had to look like real people in Bangladesh.
 
-Applied to Mirror Metrics:
-- A white, wide header with a left-aligned company identity and five uppercase navigation links.
-- A full-width photographic hero, approximately 520px high on desktop, with a bold white paragraph-scale heading.
-- Open Sans for body/hero text and Raleway for headings/navigation, self-hosted through next/font.
-- A centered 960px content column, approximately 39px bold headings, regular body copy, and thin section rules.
-- A pale brand-color purpose banner, an original research-process graphic, three-column illustrative application cards, two-column context stories, and a simpler image/text partnership section.
-- Consistent photo banners on About, Services, Sectors, Approach, and Research Applications.
-- A flat, compact treatment for article cards, forms, and footer navigation.
+## The idea
 
-The existing Mirror Metrics logo and licensed Bangladesh photo library are retained. No reference-site photographs, proprietary illustrations, source code, staff, client lists, project results, or contact details were imported. Application cards remain explicitly illustrative and all original content routes remain available.
+The line "Research that reflects reality" is shown, not only stated. Real footage from Bangladesh sits above a waterline. Below it, the same picture is reflected as a field of data points, drawn live from the video. The logo is two mirrored eyes, so the reflection comes from the brand.
 
-See VERIFICATION.md for checks and the `reference-home-*.jpg` screenshots for the revised result.
+## What we studied
+
+| Site | What it does well | How it is used here |
+| --- | --- | --- |
+| [Dalberg](https://dalberg.com/) | Rotating real scenes behind a short statement | Homepage opening with four scenes, each asking a research question |
+| [60 Decibels](https://60decibels.com/) | Leads with questions and draws data over people | Services led by the question each one answers; the example study starts with circles on real people |
+| [Laterite](https://www.laterite.com/) | Maps and local context | Sampling map of the eight divisions |
+| [Ipsos](https://www.ipsos.com/) | One featured item beside a list | Perspectives section |
+| [Innovision](https://innovision-bd.com/) | Services and sectors that are easy to scan | Sector wall and service index |
+
+No text, images, code, clients or results were copied from these sites.
+
+## Main parts
+
+- **Example study** (`study-journey.tsx`): one invented study followed from question to decision. It says on the page that the study and its numbers are invented.
+- **Sampling map** (`sampling-map.tsx`): visitors plan a national survey and see interviews and margins of error for each division. The calculations are real and tested in `tests/sampling.test.mjs`.
+- **Video** (`loop-video.tsx`): silent, with a still first. One pause button works across the site and the choice is remembered.
+- **Type and colour**: Anek Bangla for headings and Hind Siliguri for text, so English and Bengali share one voice. Ink, teal and gold come from the logo.
+
+## Rules to keep
+
+- Motion follows scrolling and reverses with it. Nothing follows the cursor.
+- Reduced motion and data saver switch video off by default.
+- Scenarios stay labelled as examples. Footage stays labelled as not our fieldwork.
+- No invented clients, results, staff or statistics.
+
+## Earlier files
+
+The AI-generated animated GIFs once kept in `GIF/` and `public/images/*-motion.*` were removed in this revision, with the owner's approval. They remain in the git history. The November screenshots in `docs/screenshots/` show the previous design.

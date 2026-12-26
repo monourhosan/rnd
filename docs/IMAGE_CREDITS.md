@@ -1,4 +1,23 @@
-# Image credits and use notes
+# Image and footage credits, and use notes
+
+The public version of this list is the `/credits` page (`src/content/credits.ts`). Keep the two in step.
+
+## Footage
+
+Accessed **26 December 2026** from Wikimedia Commons. The files were shortened, cropped, looped, lightly colour corrected, denoised and re-encoded without sound. Attribution is a license condition, so the on-screen credits and the `/credits` page must stay.
+
+| Local files in `public/video/` | Creator | Source | License |
+| --- | --- | --- | --- |
+| `fishers`, `fishers-hd`, `gathering`, `crowd`; also `public/images/fishing-gathering-aerial.webp` | Azimronnie | [Traditional fishing festival](https://commons.wikimedia.org/wiki/File:Traditional_fishing_festival.webm) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `market`, `market-hd` | Azimronnie | [Traditional floating fruits market](https://commons.wikimedia.org/wiki/File:Traditional_floating_fruits_market.webm) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `river`, `river-hd`, `paddy`, `paddy-hd`, `bridge`, `city` | Nishaan Ahmed | [Cinematic BANGLADESH in 4K, Part 1](https://commons.wikimedia.org/wiki/File:Cinematic_BANGLADESH_in_4K_-_DJI_Mini_2_-_Part_1.webm) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `rickshaws` | Lightdn | [Rikshaw Ride in Dhaka](https://commons.wikimedia.org/wiki/File:Rikshaw_Ride_in_Dhaka_(Gulistan_to_Bangabhaban).webm) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+A Creative Commons license covers copyright only. No releases from the people filmed were obtained, so review this footage before launch in the same way as the photographs. The site states that the footage is not Mirror Metrics fieldwork.
+
+Division outlines are from [geoBoundaries](https://www.geoboundaries.org/) (CC0).
+
+## Photographs
 
 Accessed **14 November 2026**. The actual source pages below identify these scenes as Bangladesh and mark the photographs free to use under the [Pexels License](https://www.pexels.com/license/). Photographs were downloaded from the corresponding `images.pexels.com/photos/{id}/pexels-photo-{id}.jpeg` asset, resized to a maximum 1920px width, and encoded as local WebP files. They are not runtime hotlinks.
 
@@ -16,10 +35,10 @@ Accessed **14 November 2026**. The actual source pages below identify these scen
 
 ## Boundaries and launch review
 
-Pexels permits free reuse and modification, including commercial use, subject to its terms. Attribution is not required by that license; these credits are retained for traceability. No individual model or property release documents were independently obtained. A stock copyright license does not establish every other right, so the owner should review identifiable people, signs, and the intended promotional context before public launch, or substitute owner-cleared photography. No person pictured is represented as a Mirror Metrics employee, client, participant, or endorser. The footer explicitly describes the images as contextual photography.
+Pexels permits free reuse and modification, including commercial use, subject to its terms. Attribution is not required by that license; these credits are retained for traceability. No individual model or property release documents were independently obtained. A stock copyright license does not establish every other right, so the owner should review identifiable people, signs, and the intended promotional context before public launch, or substitute owner-cleared photography. No person pictured is represented as a Mirror Metrics employee, client, participant, or endorser. The homepage and the `/credits` page state that the images show everyday life and are not recordings of the company's fieldwork.
 
 The portrait illustrates a perspective about people and inclusion; it is not evidence that the subject is an entrepreneur or a research participant. The current library does not independently document a women-led enterprise, a research discussion, or a health/education setting. Those subjects should be added using owner-cleared photographs if exact visual coverage is required. A paddy image originally considered (Pexels 29418729) was unavailable for download and was replaced by the separately verified harvest image above; it is not included or credited as a delivered asset.
 
 ## Brand assets
 
-`public/brand/logo-original.jpg` is a byte-for-byte copy of the owner-supplied `logo (2).jpg`. `eye-mark.webp`, `logo-complete.webp`, `icon.png`, and `apple-icon.png` are crop/resize derivatives of that artwork. `public/opengraph-image.png` combines a derivative of the supplied logo with original typography. No replacement logo was generated.
+`public/brand/logo-original.jpg` is a byte-for-byte copy of the owner-supplied `logo (2).jpg`. `eye-mark.webp`, `eye-mark-clear.webp` (transparent background), `logo-complete.webp`, `icon.png`, and `apple-icon.png` are crop/resize derivatives of that artwork. `public/opengraph-image.png` combines a derivative of the supplied logo with original typography. No replacement logo was generated.

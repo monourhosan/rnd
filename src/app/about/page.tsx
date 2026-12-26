@@ -1,4 +1,5 @@
-import { PageIntro, PhotoBlock, CallToAction, TextLink } from "@/components/editorial";
+import { PageHero, PhotoBlock, CallToAction, ScrollWords, TextLink } from "@/components/editorial";
+import { clips } from "@/content/clips";
 import { photos } from "@/content/images";
 import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata("About us", "Bangladesh-based social and market research, guided by integrity, curiosity, and care.", "/about");
@@ -12,19 +13,17 @@ const values = [
 ];
 export default function About() {
   return <>
-    <PageIntro image={photos.women} eyebrow="About us" title="Understanding starts with people." />
-    <section className="container split-text section">
-      <h2>Who we are</h2>
-      <div><p className="lead">Mirror Metrics Research and Consultancy Ltd is a social and market research organization based in Bangladesh.</p>
-        <p>We explore how people experience communities, markets, and services, helping organizations make decisions grounded in local context.</p></div>
+    <PageHero clip={clips.bridge} title="Understanding starts with people" />
+    <section className="container statement">
+      <ScrollWords>Mirror Metrics Research and Consultancy Ltd is a social and market research organization based in Bangladesh. We explore how people experience communities, markets, and services, helping organizations make decisions grounded in local context.</ScrollWords>
     </section>
-    <section className="values-section section"><div className="container">
-      <h2>Our principles</h2>
-      <div className="values-grid">{values.map(([title, text]) => <article key={title}><h3>{title}</h3><p>{text}</p></article>)}</div>
+    <section className="values"><div className="container">
+      <h2>What we hold ourselves to</h2>
+      <dl>{values.map(([title, text]) => <div key={title} data-reveal><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
     </div></section>
-    <section className="container section context-feature"><PhotoBlock photo={photos.rural} /><div>
+    <section className="container rooted"><PhotoBlock photo={photos.boats} /><div>
       <h2>Rooted in Bangladesh</h2>
-      <p>Language, place, and everyday circumstances shape what an answer means. Our research design starts with those differences.</p>
+      <p className="lead">Language, place, and everyday circumstances shape what an answer means. Our research design starts with those differences.</p>
       <TextLink href="/approach">Our approach</TextLink>
     </div></section>
     <CallToAction />
