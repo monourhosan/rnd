@@ -11,7 +11,8 @@
   --ink: #0a2433;        /* deep river at night: dark sections, headings */
   --ink-raised: #123446;
   --navy: #102e43;
-  --teal: #21adb3;       /* brand teal, from the logo */
+  --blue: #2a5692;       /* the two colours of the logo */
+  --teal: #21adb3;
   --deep-teal: #08717a;  /* teal dark enough for text on white */
   --gold: #f6b835;       /* people: sampled voices, main actions */
   --mist: #e8f2f3;
@@ -131,30 +132,28 @@ body:has(main > .over-video) .site-header:not([data-solid]) .header-cta:hover { 
 .menu-actions { display: grid; gap: 18px; margin-top: 28px; }
 .menu-lang { text-align: center; text-decoration: underline; text-underline-offset: 5px; }
 
-/* ---------- Heroes: footage above the waterline, its reflection as data below ---------- */
-.over-video { position: relative; isolation: isolate; overflow: hidden; color: white; background: var(--ink); }
-.hero-media { position: absolute; inset: 0 0 auto; z-index: -3; height: var(--waterline); overflow: hidden; }
+/* ---------- Page openings: footage, the headline over it, and the two logo colours as a closing line ---------- */
+.over-video { color: white; background: var(--ink); }
+.hero-stage { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: end; }
+.hero-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: linear-gradient(90deg, var(--blue) 50%, var(--teal) 50%); }
+.hero-media { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
 .hero-media > img { width: 100%; height: 100%; object-fit: cover; }
 .hero-media .loop { position: absolute; inset: 0; opacity: 0; transition: opacity 1s; background: transparent; }
 .hero-media .loop[data-active] { opacity: 1; }
-.reflection { position: absolute; left: 0; bottom: 0; z-index: -3; display: block; width: 100%; height: calc(100% - var(--waterline)); border-top: 1px solid rgb(255 255 255 / 45%); }
-.hero-shade { position: absolute; inset: 0; z-index: -2; background:
+/* Shade for the menu at the top and for the text at the bottom left. The right side stays clear. */
+.hero-media::after { content: ""; position: absolute; inset: 0; background:
   linear-gradient(rgb(10 36 51 / 84%), rgb(10 36 51 / 66%) 76px, transparent 200px),
-  linear-gradient(transparent calc(var(--waterline) - 42%), rgb(10 36 51 / 58%) var(--waterline), transparent var(--waterline)),
-  linear-gradient(90deg, rgb(10 36 51 / 42%), transparent 58%); }
+  linear-gradient(transparent 30%, rgb(10 36 51 / 42%) 62%, rgb(10 36 51 / 86%)),
+  linear-gradient(90deg, rgb(10 36 51 / 72%), rgb(10 36 51 / 46%) 42%, transparent 76%); }
 [data-scroll-fx] .over-video .hero-media { transform: translateY(calc(var(--hero, 0) * 60px)); }
+.hero-copy { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: clamp(16px, 1.6vw, 24px) 48px; align-items: end; padding-block: calc(var(--header) + 40px) clamp(30px, 3vw, 44px); }
+.hero-copy h1 { grid-column: 1 / -1; }
+.hero-text p { max-width: 54ch; color: white; font-size: clamp(18px, 1.4vw, 22px); line-height: 1.5; text-wrap: pretty; }
+.hero-credit { grid-column: 2; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 16px; font-size: 15px; text-align: right; }
+.hero-credit a { white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
 
-.page-hero { --waterline: 78%; min-height: clamp(480px, 72svh, 720px); display: grid; align-items: end; }
-/* Inner headlines run longer than the homepage one, so they get a stronger left scrim over bright footage. */
-.page-hero .hero-shade::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--waterline); background: linear-gradient(90deg, rgb(10 36 51 / 58%), rgb(10 36 51 / 26%) 52%, transparent 76%); }
-.page-hero-copy { grid-area: 1 / 1; align-self: start; display: flex; flex-direction: column; justify-content: flex-end; gap: 18px; height: 78%; padding-block: calc(var(--header) + 28px) 30px; }
-.page-hero-copy h1 { max-width: 15ch; }
-.page-hero-copy p { max-width: 56ch; color: white; font-size: clamp(18px, 1.5vw, 22px); }
-.page-hero-credit { grid-area: 1 / 1; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding-bottom: 18px; font-size: 15px; }
-.page-hero-credit > * { background: rgb(10 36 51 / 78%); }
-.page-hero-credit > span { padding: 5px 12px; border-radius: 999px; }
-.page-hero-credit a { white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
-
+.page-hero { min-height: clamp(460px, 68svh, 700px); }
+.page-hero h1 { max-width: 15ch; }
 /* ---------- Closing call ---------- */
 .closing { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(96px, 13vw, 190px); }
 .closing .loop { position: absolute; inset: 0; z-index: -2; }
@@ -176,20 +175,29 @@ body:has(main > .over-video) .site-header:not([data-solid]) .header-cta:hover { 
 @media (max-width: 1099px) {
   .desktop-nav { display: none; }
   .menu-button { display: inline-flex; }
+  .hero-copy { grid-template-columns: 1fr; padding-bottom: 26px; }
+  .hero-credit { grid-column: 1; justify-content: flex-start; flex-wrap: nowrap; font-size: 14px; line-height: 1.4; text-align: left; }
 }
 @media (max-width: 899px) {
   :root { --header: 72px; }
   .footer-top { grid-template-columns: 1fr 1fr; gap: 40px 28px; }
   .footer-identity { grid-column: 1 / -1; }
+  .hero-media::after { background:
+    linear-gradient(rgb(10 36 51 / 84%), rgb(10 36 51 / 66%) 76px, transparent 200px),
+    linear-gradient(rgb(10 36 51 / 20%), rgb(10 36 51 / 66%) 46%, rgb(10 36 51 / 90%)); }
 }
 @media (max-width: 599px) {
   body { font-size: 17px; }
   .brand img { width: 48px; }
   .brand strong { font-size: 21px; }
-  .page-hero { --waterline: 72%; min-height: 560px; }
-  .page-hero-copy { height: 72%; }
-  .page-hero .hero-shade::before { background: rgb(10 36 51 / 50%); }
   .video-toggle { min-height: 44px; padding-inline: 18px; }
+}
+
+/* The narrowest phones: keeps the logo and the menu button on one line. */
+@media (max-width: 359px) {
+  .brand img { width: 40px; }
+  .brand strong { font-size: 19px; }
+  .menu-button { gap: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

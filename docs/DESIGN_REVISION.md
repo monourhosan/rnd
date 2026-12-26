@@ -4,7 +4,9 @@ This replaces the November design. The owner asked for a full change of visuals,
 
 ## The idea
 
-The line "Research that reflects reality" is shown, not only stated. Real footage from Bangladesh sits above a waterline. Below it, the same picture is reflected as a field of data points, drawn live from the video. The logo is two mirrored eyes, so the reflection comes from the brand.
+"Research that reflects reality" stands over real footage from Bangladesh, and every scene on the homepage comes with the research question it raises. The footage ends in a thin line in the blue and teal of the logo. On the homepage a navy band under it lists the four questions, and gold marks the one that is playing.
+
+The first version mirrored the footage below a waterline as a field of dots. The owner found it unprofessional, so it was removed from every page.
 
 ## What we studied
 

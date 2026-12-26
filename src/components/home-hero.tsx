@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { clips } from "@/content/clips";
 import { useVideoAllowed } from "@/lib/video-preference";
 import { LoopVideo, VideoToggle } from "./loop-video";
-import { Reflection } from "./reflection";
 
 const scenes = [
   { clip: clips.market, label: "Markets", question: "Who decides the price a fruit grower is paid?", href: "/sectors#retail" },
@@ -42,24 +41,26 @@ export function HomeHero() {
   const scene = scenes[current];
 
   return <section className="home-hero over-video" ref={root}>
-    <div className="hero-media" data-reflect-source>
-      {scenes.map((s, i) => i < ready || i === current ? <LoopVideo key={s.clip.id} clip={s.clip} sizes="100vw" preload={i === 0} active={i === current} hd /> : null)}
-    </div>
-    <Reflection />
-    <div className="hero-shade" aria-hidden="true" />
-    <div className="container hero-title"><h1>Research that reflects&nbsp;reality.</h1></div>
-    <div className="container hero-lower">
-      <div className="hero-intro">
-        <p>Mirror Metrics is a social and market research organization in Bangladesh. We listen to people, study how they live and choose, and turn that into evidence you can act on.</p>
-        <div className="hero-actions"><Link href="/contact" className="button button-gold">Discuss your project</Link><Link href="/work" className="button button-ghost">See how we work</Link></div>
+    <div className="hero-stage">
+      <div className="hero-media">
+        {scenes.map((s, i) => i < ready || i === current ? <LoopVideo key={s.clip.id} clip={s.clip} sizes="100vw" preload={i === 0} active={i === current} hd /> : null)}
       </div>
-      <div className="hero-scenes">
-        <p className="hero-question" key={current}><Link href={scene.href}>{scene.question}</Link></p>
-        <div className="scene-tabs" role="group" aria-label="Choose a scene">
-          {scenes.map((s, i) => <button key={s.label} type="button" aria-pressed={i === current} onClick={() => choose(i)} data-running={(i === current && running) || undefined}>{s.label}</button>)}
+      <div className="container hero-copy">
+        <h1>Research that reflects&nbsp;reality.</h1>
+        <div className="hero-text">
+          <p>Mirror Metrics is a social and market research organization in Bangladesh. We listen to people, study how they live and choose, and turn that into evidence you can act on.</p>
+          <div className="hero-actions"><Link href="/contact" className="button button-gold">Discuss your project</Link><Link href="/work" className="button button-ghost">See how we work</Link></div>
         </div>
         <p className="hero-credit"><VideoToggle /><span>{scene.clip.place}. Filmed by {scene.clip.by}, <Link href="/credits">{scene.clip.license}</Link></span></p>
       </div>
+    </div>
+    <div className="hero-scenes">
+      <ul className="container" aria-label="Research questions, each with its own footage">
+        {scenes.map((s, i) => <li key={s.label} data-current={i === current || undefined} data-running={(i === current && running) || undefined}>
+          <button type="button" aria-pressed={i === current} onClick={() => choose(i)}>{s.label}</button>
+          <Link href={s.href}>{s.question}</Link>
+        </li>)}
+      </ul>
     </div>
   </section>;
 }

@@ -5,7 +5,6 @@ import { clips, type Clip } from "@/content/clips";
 import { insights, readingTime } from "@/content/insights";
 import type { NavLink } from "@/config/site";
 import { LoopVideo, VideoToggle } from "./loop-video";
-import { Reflection } from "./reflection";
 
 export function TextLink({ href, children }: { href: string; children: React.ReactNode }) { return <Link href={href} className="text-link">{children}</Link>; }
 
@@ -13,16 +12,17 @@ export function PhotoBlock({ photo, className = "", preload = false, sizes = "(m
   return <div className={`photo ${className}`}><Image src={photo.src} alt={photo.alt} fill sizes={sizes} preload={preload} /></div>;
 }
 
-/** Page opening: footage or a photograph, mirrored below the waterline as data points. */
+/** Page opening: footage or a photograph with the headline over it, closed by the two colours of the logo. */
 export function PageHero({ title, text, clip, photo, children, bn = false }: { title: React.ReactNode; text?: string; clip?: Clip; photo?: Photo; children?: React.ReactNode; bn?: boolean }) {
-  return <section className="page-hero over-video" lang={bn ? "bn" : undefined}>
-    <div className="hero-media" data-reflect-source>
+  return <section className="page-hero hero-stage over-video" lang={bn ? "bn" : undefined}>
+    <div className="hero-media">
       {clip ? <LoopVideo clip={clip} sizes="100vw" preload hd /> : photo && <Image src={photo.src} alt={photo.alt} fill sizes="100vw" preload />}
     </div>
-    <Reflection />
-    <div className="hero-shade" aria-hidden="true" />
-    <div className="container page-hero-copy"><h1>{title}</h1>{text && <p>{text}</p>}{children}</div>
-    {clip && <div className="container page-hero-credit"><VideoToggle bn={bn} /><span>{bn && clip.placeBn ? <>{clip.placeBn}। ভিডিও: </> : <>{clip.place}. Filmed by </>}{clip.by}, <Link href="/credits">{clip.license}</Link></span></div>}
+    <div className="container hero-copy">
+      <h1>{title}</h1>
+      {(text || children) && <div className="hero-text">{text && <p>{text}</p>}{children}</div>}
+      {clip && <p className="hero-credit"><VideoToggle bn={bn} /><span>{bn && clip.placeBn ? <>{clip.placeBn}। ভিডিও: </> : <>{clip.place}. Filmed by </>}{clip.by}, <Link href="/credits">{clip.license}</Link></span></p>}
+    </div>
   </section>;
 }
 
