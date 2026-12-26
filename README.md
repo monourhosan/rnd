@@ -51,7 +51,7 @@ Copy `.env.example` to `.env.local` for local values. Never commit `.env.local` 
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Optional. HTTPS address for canonicals, sitemap, share URLs and indexing. When it is absent or local, the live Vercel deployment uses its own production domain; preview and local copies stay out of search engines |
 | `CONTACT_TO_EMAIL` | Verified recipient, server-only |
-| `CONTACT_FROM_EMAIL` | Bare verified sender email, server-only |
+| `CONTACT_FROM_EMAIL` | Bare verified sender email, server-only. Without a verified domain, `onboarding@resend.dev` works only if `CONTACT_TO_EMAIL` is the address of the Resend account itself |
 | `RESEND_API_KEY` | Resend key, server-only |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional verified public address for mailto links |
 
