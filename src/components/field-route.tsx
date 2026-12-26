@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { drawBubble, drawNotebook, drawPerson, drawQuestionMark, drawTextLines, mix, clamp, number, TripMap, turns, type Trip } from "@/components/trip-map";
+import { drawBubble, drawNotebook, drawPerson, drawQuestionMark, drawTextLines, ease, mix, clamp, number, TripMap, turns, type Trip } from "@/components/trip-map";
 import { divisions } from "@/content/divisions";
 import { rivers } from "@/content/rivers";
 import { legs, stops } from "@/content/route";
@@ -28,7 +28,7 @@ function drawBoat(c: CanvasRenderingContext2D) {
 
 /** An example field trip: a team leaves Dhaka, stops in every division to interview people, and comes home. */
 const trip: Trip = {
-  id: "route", stops, legs, total, unit: "interviews", zoom: [1.9, 2.3], visiting: "Interviewing in",
+  id: "route", stops, legs, total, unit: "interviews", visiting: "Interviewing in",
   collected: filled => interviews.reduce((sum, n, i) => sum + n * filled[i], 0),
   detail: i => `${number.format(interviews[i])} of ${number.format(total)} interviews`,
   painter() {
@@ -36,14 +36,18 @@ const trip: Trip = {
     const country = new Path2D(); land.forEach(path => country.addPath(path));
     const order = divisions.map(d => stops.findIndex(s => s.division === d.id));
     return {
+      country,
       land(c, { filled, active, zoom }) {
+        // A division turns lighter while the team works there, and stays so.
         land.forEach((path, i) => {
-          c.fillStyle = order[i] === active ? "#1f586c" : filled[order[i]] > 0 ? "#1a4a5d" : "#153c4e";
-          c.fill(path); c.strokeStyle = "#0a2433"; c.lineWidth = 1.6 / zoom; c.stroke(path);
+          c.fillStyle = "#1a4557"; c.fill(path);
+          c.globalAlpha = ease(filled[order[i]]); c.fillStyle = "#23677a"; c.fill(path); c.globalAlpha = 1;
+          c.strokeStyle = "#0a2433"; c.lineWidth = 1.6 / zoom; c.stroke(path);
         });
         c.save(); c.clip(country);
         c.strokeStyle = "rgba(33,173,179,.55)"; c.lineWidth = 1.7; water.forEach(path => c.stroke(path));
         c.restore();
+        if (active >= 0 && active < stops.length) { c.strokeStyle = "#ffffff"; c.lineWidth = 1.8 / zoom; c.stroke(land[order.indexOf(active)]); }
         // Each dot is ten interviews. They light up while the team is in that division.
         divisions.forEach((d, i) => {
           const dots = Math.round(shares[i] / perDot), lit = dots * filled[order[i]];
@@ -67,7 +71,7 @@ const trip: Trip = {
 };
 
 export function FieldRoute() {
-  return <TripMap trip={trip} intro={<>
+  return <TripMap trip={trip} note="Example trip, not completed fieldwork" intro={<>
     <h2 id="route-heading">Then we go and ask</h2>
     <p>Follow a field team from Dhaka to Sylhet, Chattogram and every other division. Keep scrolling to drive.</p>
     <p className="fine-print">An example trip with simplified roads, not a record of completed fieldwork. <a href="#services-heading">Skip the trip</a></p>
