@@ -112,6 +112,7 @@
 .route-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ink) 34%, transparent 50%); pointer-events: none; }
 .route-status { position: absolute; z-index: 1; right: var(--gutter); bottom: 24px; display: grid; justify-items: end; padding: 12px 20px; border-radius: 14px; background: rgb(10 36 51 / 88%); font-size: 17px; line-height: 1.4; }
 .route-status strong { white-space: nowrap; color: white; font-family: var(--display); font-size: clamp(20px, 1.9vw, 28px); font-weight: 650; font-variant-numeric: tabular-nums; }
+.route-note { position: absolute; z-index: 1; top: calc(var(--header) + 22px); right: calc(var(--gutter) + 20px); color: var(--mist); font-size: 15px; }
 .route-track { grid-area: 1 / 1; z-index: 1; pointer-events: none; }
 .route-track :is(a, blockquote, h2, h3, p) { pointer-events: auto; }
 .route-step { display: flex; flex-direction: column; justify-content: center; align-items: start; width: min(38%, 500px); min-height: 62vh; }
@@ -119,6 +120,7 @@
 .route-end { min-height: 86vh; }
 .route-intro > p { margin-top: 18px; }
 .route-intro > p:not(.fine-print) { font-size: clamp(19px, 1.5vw, 22px); }
+.route-intro a { white-space: nowrap; }
 .route-step h3 { font-size: clamp(34px, 3.6vw, 54px); line-height: 1.02; }
 .route-step h3 span { margin-left: 6px; color: var(--gold); font-size: .62em; font-weight: 600; }
 .route-question { position: relative; width: 100%; margin: 20px 0 0; padding: 22px 26px 20px; border: 0; border-radius: 16px; color: var(--ink); background: white; letter-spacing: 0; text-wrap: pretty; }
@@ -216,6 +218,7 @@
   .route-stage::after { display: none; }
   .route-status { inset: 0 0 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 9px var(--gutter); border-radius: 0; font-size: 15px; }
   .route-status strong { font-size: 16px; }
+  .route-note { inset: auto 0 0; padding: 6px var(--gutter); background: rgb(10 36 51 / 88%); font-size: 14px; }
   .route-step { width: 100%; min-height: 66svh; }
   .route-intro { min-height: 46svh; padding-top: 28px; justify-content: start; }
   .route-end { min-height: 60svh; }

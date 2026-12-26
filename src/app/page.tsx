@@ -4,6 +4,7 @@ import { FieldRoute } from "@/components/field-route";
 import { HomeHero } from "@/components/home-hero";
 import { LatestNews } from "@/components/latest-news";
 import { LoopVideo, VideoToggle } from "@/components/loop-video";
+import { MarketRoute } from "@/components/market-route";
 import { SamplingMap } from "@/components/sampling-map";
 import { StudyJourney } from "@/components/study-journey";
 import { services } from "@/content/services";
@@ -32,6 +33,8 @@ export default function Home() {
       <div className="section-head"><h2 id="services-heading">What do you need to understand?</h2><TextLink href="/services">All services</TextLink></div>
       <ul className="service-rows">{services.map(s => <li key={s.id} data-reveal><Link href={`/services#${s.id}`}><span className="service-question">{s.question}</span><span className="service-name"><strong>{s.title}</strong>{s.short}</span></Link></li>)}</ul>
     </section>
+
+    <MarketRoute />
 
     <section className="sector-wall" aria-labelledby="sectors-heading">
       <div className="container">
