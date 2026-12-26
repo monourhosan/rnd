@@ -30,8 +30,11 @@ export type Trip = {
   legs: Waypoint[][];
   total: number;
   unit: string;
-  /** How much closer than the whole country the map is at a stop, on wide and on small screens. Leave it out to keep the whole country in view. */
+  /** How much closer than the whole country the map is at a stop, on wide and on small screens. Leave it out
+   * for a map that fills the screen: the whole country stays in view and each stop has one card floating over the map. */
   zoom?: [number, number];
+  /** Names on the land and sea around the country, shown on wide screens. */
+  around?: { name: string; lat: number; lon: number }[];
   /** "Interviewing in", followed by the city. */
   visiting: string;
   collected(filled: number[]): number;
@@ -96,18 +99,33 @@ export function TripMap({ trip, intro, end, note }: { trip: Trip; intro: ReactNo
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const family = getComputedStyle(root.current).getPropertyValue("--display") || "sans-serif";
     const font = getComputedStyle(document.documentElement).getPropertyValue("--font-display") || family;
-    let W = 0, H = 0, ratio = 1, frame = 0, shown = -1, target = 0, side = 1, near = false;
+    let W = 0, H = 0, sheet = 0, edge = 0, ratio = 1, frame = 0, shown = -1, target = 0, side = 1, near = false;
 
+    const whole = !trip.zoom;
+
+    /** Measures the floating cards, so that the country stays clear of them: beside a narrow card, above one as wide as the screen. */
+    function clearCards() {
+      const cards = whole ? steps.slice(1).map(step => step.firstElementChild!.getBoundingClientRect()) : [];
+      if (!cards.length) return;
+      const beside = cards[0].width < W * .6;
+      // On phones the stage also covers the strip that the address bar gives back while scrolling.
+      const hidden = Math.max(0, H + parseFloat(getComputedStyle(element!.parentElement!).top) - document.documentElement.clientHeight);
+      sheet = hidden + (beside ? 0 : Math.max(...cards.map(card => card.height)) + 22);
+      edge = beside ? cards[0].right + 28 : 0;
+    }
     /** p counts steps: 0 is the introduction, then one step for each stop, and the last is the return home. */
     function draw(p: number) {
       const step = Math.min(Math.floor(p), last - 1);
       const share = ease(clamp((p - step - dwell) / (1 - dwell * 2)));
       const wide = window.innerWidth >= 900;
-      const whole = !trip.zoom;
-      // The whole country has to clear the header, and on small screens the status above and the note below it.
-      const top = wide ? 84 : whole ? 38 : 0, room = H - top - (whole && !wide ? 34 : 0);
-      const centre = { x: wide ? W * .7 : W / 2, y: top + room * (wide || whole ? .5 : .57) };
-      const fit = Math.min((wide ? W * .56 : W) / mapSize.width, room / mapSize.height) * (whole ? .97 : wide ? .87 : .92);
+      // The whole country has to clear the header, and on small screens the count above it and the card below it.
+      const top = wide ? 84 : whole ? (edge ? 40 : 62) : 0, room = H - top - sheet;
+      const fits = Math.min((whole ? W - edge : wide ? W * .56 : W) / mapSize.width, room / mapSize.height) * (whole ? .97 : wide ? .87 : .92);
+      // Below .56 the names collide, so on the smallest screens the far south slips under the card or the lower edge instead.
+      const fit = whole ? Math.max(fits, .56) : fits;
+      const centre = whole
+        ? { x: edge && !wide ? (edge + W) / 2 : Math.max(W / 2, edge && edge + mapSize.width * fit / 2), y: top + Math.max(room, mapSize.height * fit) / 2 }
+        : { x: wide ? W * .7 : W / 2, y: top + room * (wide ? .5 : .57) };
       const close = fit * (trip.zoom?.[wide ? 0 : 1] ?? 1), middle: [number, number] = [mapSize.width / 2, mapSize.height / 2];
 
       // Where the team is, and what the camera does.
@@ -147,10 +165,14 @@ export function TripMap({ trip, intro, end, note }: { trip: Trip; intro: ReactNo
       c!.restore();
 
       // Names and people keep one size on screen, whatever the zoom.
-      const [mx, my] = screen(at), size = whole ? (wide ? 1.1 : .82) : wide ? 1.25 : 1.05;
+      const [mx, my] = screen(at), size = whole ? clamp(fit * .88, .55, 1.6) : wide ? 1.25 : 1.05;
       // How near the vehicle comes before a name makes way, and over what distance it does so.
-      const reach = whole ? (wide ? 74 : 44) : wide ? 100 : 64, over = whole ? (wide ? 38 : 20) : wide ? 50 : 30;
+      const reach = whole ? clamp(fit * 57, 32, 90) : wide ? 100 : 64, over = whole ? reach / 2 : wide ? 50 : 30;
       c!.textBaseline = "middle"; c!.textAlign = "left";
+      if (wide) trip.around?.forEach(({ name, lat, lon }) => {
+        const [x, y] = screen(project(lat, lon));
+        c!.font = `500 17px ${font}, sans-serif`; c!.fillStyle = "rgba(211,226,230,.5)"; c!.fillText(name, x - c!.measureText(name).width / 2, y);
+      });
       stops.forEach((_, i) => {
         const [x, y] = screen(cities[i]);
         c!.fillStyle = filled[i] > 0 ? "#f6b835" : "#ffffff"; c!.strokeStyle = "#0a2433"; c!.lineWidth = 3;
@@ -174,14 +196,14 @@ export function TripMap({ trip, intro, end, note }: { trip: Trip; intro: ReactNo
         // The city left behind lets go of the team, so two close cities do not both keep a large name.
         const release = i === step - 1 ? 1 - ease(clamp((share - .6) / .4)) : 1;
         const here = current ? ease(clamp(reach - gap, 0, over) / over) * release : 0;
-        const px = mix(wide ? 16 : 14, wide ? 22 : 19, here), label = here > 0 ? measure(px) : resting;
+        const px = mix(wide ? 16 : 14, wide ? 22 : whole && fit < .7 ? 17 : 19, here), label = here > 0 ? measure(px) : resting;
         const tx = mix(beside, x - label.width / 2, here), ty = y + 31 * here;
         // A name that the people at work, or the large name below them, would half cover steps aside until they leave.
         const meets = (x0: number, x1: number, y0: number, y1: number) => tx < x1 && tx + label.width > x0 && ty + 9 > y0 && ty - 9 < y1;
         const covered = whole && i !== nearest - 1 && (meets(mx - 40 * size, mx + 50 * size, my - 92 * size, my - 8 * size) || meets(mx - 58, mx + 58, my + 20, my + 42));
         const shows = covered ? 1 - parked : 1;
         c!.globalAlpha = shows;
-        c!.lineWidth = 4; c!.strokeStyle = "rgba(10,36,51,.85)"; c!.strokeText(stop.city, tx, ty); c!.fillStyle = here > .5 || filled[i] > 0 ? "#ffffff" : "#d3e2e6"; c!.fillText(stop.city, tx, ty);
+        c!.lineWidth = whole ? 6 : 4; c!.strokeStyle = "rgba(10,36,51,.85)"; c!.strokeText(stop.city, tx, ty); c!.fillStyle = here > .5 || filled[i] > 0 ? "#ffffff" : "#d3e2e6"; c!.fillText(stop.city, tx, ty);
         if (tagged) { c!.globalAlpha = tagged * shows; c!.strokeText(tag, tx + label.name + px * .4, ty); c!.fillStyle = "#f6b835"; c!.fillText(tag, tx + label.name + px * .4, ty); }
         c!.globalAlpha = 1;
       });
@@ -193,7 +215,8 @@ export function TripMap({ trip, intro, end, note }: { trip: Trip; intro: ReactNo
     }
 
     function measure() {
-      const line = window.innerHeight * (window.innerWidth < 900 ? .78 : .54);
+      // Floating cards overlap by 320px (see .route-whole), so one takes over from the other half of that above the bottom edge.
+      const line = whole ? window.innerHeight - 160 : window.innerHeight * (window.innerWidth < 900 ? .78 : .54);
       const centres = steps.map(step => { const b = step.getBoundingClientRect(); return b.top + b.height / 2; });
       let p = line >= centres[last] ? last : 0;
       if (!p) for (let i = 0; i < last; i++) if (line >= centres[i]) p = i + clamp((line - centres[i]) / (centres[i + 1] - centres[i]));
@@ -212,16 +235,17 @@ export function TripMap({ trip, intro, end, note }: { trip: Trip; intro: ReactNo
     function resize() {
       ratio = Math.min(window.devicePixelRatio || 1, 2); W = element!.clientWidth; H = element!.clientHeight;
       element!.width = Math.round(W * ratio); element!.height = Math.round(H * ratio);
-      shown = -1; near = true; update();
+      clearCards(); shown = -1; near = true; update();
     }
     resize();
     const sizes = new ResizeObserver(resize); sizes.observe(element);
     const views = new IntersectionObserver(([entry]) => { near = entry.isIntersecting; update(); }, { rootMargin: "200px" }); views.observe(root.current);
     window.addEventListener("scroll", update, { passive: true });
-    document.fonts?.ready.then(() => { if (!frame && near) draw(Math.max(0, shown)); });
+    document.fonts?.ready.then(() => { clearCards(); if (!frame && near) draw(Math.max(0, shown)); });
     return () => { cancelAnimationFrame(frame); sizes.disconnect(); views.disconnect(); window.removeEventListener("scroll", update); };
   }, [trip]);
 
+  const card = (content: ReactNode) => trip.zoom ? content : <div className="route-panel">{content}</div>;
   return <section className={`route on-dark${trip.zoom ? "" : " route-whole"}`} id={trip.id} aria-labelledby={`${trip.id}-heading`} ref={root}>
     <div className="route-stage" aria-hidden="true">
       <canvas ref={canvas} />
@@ -229,13 +253,13 @@ export function TripMap({ trip, intro, end, note }: { trip: Trip; intro: ReactNo
       <p className="route-status"><span ref={place}>Ready to leave {stops[0].city}</span><strong><span ref={count}>0</span> of {number.format(trip.total)} {trip.unit}</strong></p>
     </div>
     <div className="route-track container">
-      <div className="route-step route-intro" data-step>{intro}</div>
-      <ol>{stops.map((stop, i) => <li key={stop.city} className="route-step" data-step>
+      <div className="route-step route-intro" data-step>{card(intro)}</div>
+      <ol>{stops.map((stop, i) => <li key={stop.city} className="route-step" data-step>{card(<>
         <h3>{stop.city} <span lang="bn">{stop.bn}</span></h3>
         <blockquote className="route-question"><p lang="bn">{stop.questionBn}</p><p>{stop.question}</p></blockquote>
         <p className="route-method">{stop.method}<span>{trip.detail(i)}</span></p>
-      </li>)}</ol>
-      <div className="route-step route-end" data-step>{end}</div>
+      </>)}</li>)}</ol>
+      <div className="route-step route-end" data-step>{card(end)}</div>
     </div>
   </section>;
 }

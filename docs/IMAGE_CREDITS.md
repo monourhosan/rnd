@@ -15,7 +15,7 @@ Accessed **26 December 2026** from Wikimedia Commons. The files were shortened, 
 
 A Creative Commons license covers copyright only. No releases from the people filmed were obtained, so review this footage before launch in the same way as the photographs. The site states that the footage is not Mirror Metrics fieldwork.
 
-Division outlines are from [geoBoundaries](https://www.geoboundaries.org/) (CC0). District outlines on the market research map (`src/content/districts.ts`) are from the Bangladesh Bureau of Statistics and OCHA, through geoBoundaries, under [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). They were simplified. This licence requires the credit on the credits page. Rivers on both trip maps are from [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+Division outlines are from [geoBoundaries](https://www.geoboundaries.org/) (CC0). District outlines on the market research map (`src/content/districts.ts`) are from the Bangladesh Bureau of Statistics and OCHA, through geoBoundaries, under [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). They were simplified. This licence requires the credit on the credits page. Rivers on both trip maps, and the land around Bangladesh on the market research map (`src/content/surroundings.ts`), are from [Natural Earth](https://www.naturalearthdata.com/) (public domain).
 
 ## Photographs
 

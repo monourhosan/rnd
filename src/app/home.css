@@ -113,9 +113,6 @@
 .route-status { position: absolute; z-index: 1; right: var(--gutter); bottom: 24px; display: grid; justify-items: end; padding: 12px 20px; border-radius: 14px; background: rgb(10 36 51 / 88%); font-size: 17px; line-height: 1.4; }
 .route-status strong { white-space: nowrap; color: white; font-family: var(--display); font-size: clamp(20px, 1.9vw, 28px); font-weight: 650; font-variant-numeric: tabular-nums; }
 .route-note { position: absolute; z-index: 1; top: calc(var(--header) + 22px); right: calc(var(--gutter) + 20px); color: var(--mist); font-size: 15px; }
-/* With the whole country in view, the empty corner above Sylhet holds the count. */
-.route-whole .route-status { top: calc(var(--header) + 18px); bottom: auto; }
-.route-whole .route-note { top: calc(var(--header) + 112px); }
 .route-track { grid-area: 1 / 1; z-index: 1; pointer-events: none; }
 .route-track :is(a, blockquote, h2, h3, p) { pointer-events: auto; }
 .route-step { display: flex; flex-direction: column; justify-content: center; align-items: start; width: min(38%, 500px); min-height: 62vh; }
@@ -135,6 +132,31 @@
 .route-end p { margin: 14px 0 26px; font-size: 20px; }
 .route-step > * { transition: opacity .4s; }
 [data-scroll-fx] .route-step[data-current=false] > * { opacity: .3; }
+
+/* The map that fills the screen (Services). Every stop has one card that floats over the map; the steps overlap by 320px,
+   so that the next card is already in place when the current one fades. trip-map.tsx relies on that overlap. */
+.route-whole { background: #061722; scroll-margin-top: -110px; }
+.route-whole .route-stage { background: #061722; }
+.route-whole .route-stage::after { display: none; }
+.route-whole .route-status { top: calc(var(--header) + 22px); bottom: auto; }
+.route-whole .route-note { top: calc(var(--header) + 122px); right: var(--gutter); padding: 6px 20px; border-radius: 14px; background: rgb(10 36 51 / 88%); }
+@media (max-width: 1199px) { .route-whole .route-note { top: calc(var(--header) + 98px); max-width: 230px; text-align: right; } }
+.route-whole .route-step { width: auto; min-height: calc(70vh + 320px); margin-top: -320px; justify-content: flex-end; }
+.route-whole .route-intro { min-height: 165vh; margin-top: 0; }
+.route-whole .route-end { min-height: calc(100vh + 320px); }
+.route-panel { position: sticky; bottom: 28px; width: min(100%, 380px); padding: 24px 26px 26px; border: 1px solid var(--line-dark); border-radius: 20px; background: rgb(10 36 51 / 94%); box-shadow: 0 18px 50px rgb(0 0 0 / 35%); }
+.route-whole .route-step[data-current=false] > .route-panel { opacity: 0; }
+.route-whole .route-step[data-current=false] > .route-panel * { pointer-events: none; }
+.route-panel h2 { font-size: clamp(32px, 3vw, 44px); }
+.route-panel h3 { font-size: clamp(27px, 2.3vw, 34px); line-height: 1.08; }
+.route-panel p { margin-top: 12px; }
+.route-intro .route-panel > p:not(.fine-print) { font-size: 18px; }
+.route-panel .route-question { margin-top: 14px; padding: 14px 18px 13px; border-radius: 12px; }
+.route-panel .route-question::after { display: none; }
+.route-panel .route-question p { margin-top: 0; font-size: 22px; }
+.route-panel .route-question p + p { margin-top: 4px; font-size: 17px; }
+.route-panel .route-method { margin-top: 14px; font-size: 17px; }
+.route-end .route-panel p { margin: 12px 0 20px; font-size: 18px; }
 
 /* ---------- Services, led by the question each one answers ---------- */
 .service-index { padding-block: var(--section); }
@@ -221,14 +243,39 @@
   .route-stage::after { display: none; }
   .route-status { inset: 0 0 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 9px var(--gutter); border-radius: 0; font-size: 15px; }
   .route-status strong { font-size: 16px; }
-  .route-whole .route-stage { height: 54svh; }
-  .route-whole .route-status { top: 0; }
-  .route-whole .route-note { top: auto; }
   .route-note { inset: auto 0 0; padding: 6px var(--gutter); background: rgb(10 36 51 / 88%); font-size: 14px; }
   .route-step { width: 100%; min-height: 66svh; }
   .route-intro { min-height: 46svh; padding-top: 28px; justify-content: start; }
   .route-end { min-height: 60svh; }
   .route-question::after { left: 32px; top: auto; bottom: 100%; border-width: 0 11px 14px; border-color: transparent transparent white; }
+  .route-whole { display: grid; scroll-margin-top: calc(var(--header) - 110px); }
+  .route-whole .route-stage { z-index: 0; height: calc(100lvh - var(--header)); border: 0; }
+  .route-whole .route-status { top: 0; }
+  .route-whole .route-note { inset: 38px 0 auto; max-width: none; padding: 0 var(--gutter); border-radius: 0; background: none; text-align: left; }
+  .route-whole .route-step { padding-top: 0; }
+  .route-panel { bottom: 10px; width: calc(100% + 16px); margin-inline: -8px; padding: 16px 18px 18px; border-radius: 18px; }
+  .route-panel .route-question { margin-top: 10px; padding: 11px 15px; }
+  .route-panel .route-question p { font-size: 20px; }
+  .route-panel .route-question p + p { font-size: 16px; }
+  .route-panel .route-method { margin-top: 10px; font-size: 16px; }
+}
+/* Short phones get a smaller card, which leaves more room for the map. */
+@media (max-width: 899px) and (max-height: 740px) {
+  .route-panel { padding: 12px 16px 14px; }
+  .route-panel h2 { font-size: 27px; }
+  .route-panel h3 { font-size: 23px; }
+  .route-panel p, .route-intro .route-panel > p:not(.fine-print), .route-end .route-panel p { margin-block: 7px 0; font-size: 16px; line-height: 1.4; }
+  .route-panel .fine-print { font-size: 14px; }
+  .route-panel .route-question { margin-top: 7px; padding: 8px 13px; }
+  .route-panel .route-question p { font-size: 18px; line-height: 1.35; }
+  .route-panel .route-question p + p { margin-top: 2px; font-size: 15px; }
+  .route-panel .route-method { margin-top: 7px; font-size: 15px; }
+  .route-panel .button { margin-top: 12px; }
+}
+/* A phone held sideways has no room below the map, so the card stands beside it. */
+@media (max-width: 899px) and (orientation: landscape) {
+  .route-panel { width: min(44%, 330px); margin-inline: 0; }
+  .route-whole .route-note { inset: auto 0 0 auto; padding: 4px var(--gutter); background: rgb(10 36 51 / 88%); }
 }
 @media (max-width: 599px) {
   .section-head { flex-direction: column; align-items: start; }

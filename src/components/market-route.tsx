@@ -5,13 +5,14 @@ import { clamp, drawBubble, drawNotebook, drawPerson, drawQuestionMark, drawText
 import { districts, otherDistricts } from "@/content/districts";
 import { marketLegs, marketStops as stops, shoppersPerStop, type AnswerPicture } from "@/content/market-route";
 import { rivers } from "@/content/rivers";
+import { landAround, riversAround } from "@/content/surroundings";
 
 const total = stops.length * shoppersPerStop;
 const ranked = [...stops].sort((a, b) => b.wouldBuy - a.wouldBuy);
 const [first, second] = ranked, [lowest] = ranked.slice(-1);
 
 /** One teal, from dark (fewer would buy) to light (more would buy). Unvisited land is darker than the whole range. */
-const plain = [21, 60, 78], low = [29, 101, 115], high = [63, 179, 183];
+const plain = [26, 69, 87], low = [34, 128, 139], high = [80, 199, 202];
 const rgb = (from: number[], to: number[], t: number) => from.map((v, i) => mix(v, to[i], t));
 const css = (color: number[]) => `rgb(${color.map(Math.round).join(",")})`;
 const shades = stops.map(s => rgb(low, high, (s.wouldBuy - lowest.wouldBuy) / (first.wouldBuy - lowest.wouldBuy)));
@@ -58,17 +59,23 @@ const pictures: Record<AnswerPicture, (c: CanvasRenderingContext2D) => void> = {
   price(c) { c.font = "700 14px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("25/-", 0, -16.8); },
 };
 
-/** An example market study: a team visits shops and markets in six districts, and each district is shaded by its result. The whole country stays in view. */
+/** An example market study: a team visits shops and markets in six districts, and each district is shaded by its result. The map fills the screen. */
 const trip: Trip = {
-  id: "market", stops, legs: marketLegs, total, unit: "shoppers", visiting: "Asking shoppers in",
+  id: "market", stops, legs: marketLegs, total, unit: "shoppers", visiting: "Asking in",
   collected: filled => filled.reduce((sum, f) => sum + f * shoppersPerStop, 0),
   detail: i => `${stops[i].wouldBuy}% of ${shoppersPerStop} shoppers would buy it`,
   tag: i => `${stops[i].wouldBuy}%`,
+  around: [{ name: "Bay of Bengal", lat: 21.15, lon: 90.4 }, { name: "India", lat: 25.2, lon: 86.4 }, { name: "Myanmar", lat: 22.2, lon: 94.9 }],
   painter() {
+    const land = new Path2D(landAround), streams = new Path2D(riversAround);
     const others = new Path2D(otherDistricts), visited = stops.map(s => new Path2D(districts[s.district].path)), water = rivers.map(d => new Path2D(d));
     const country = new Path2D(); [others, ...visited].forEach(path => country.addPath(path));
     return {
       land(c, { filled, active, zoom }) {
+        c.fillStyle = "#061722"; c.fillRect(-4000, -4000, 9000, 9000);
+        c.fillStyle = "#0c2735"; c.fill(land); c.strokeStyle = "#061722"; c.lineWidth = 1.7; c.stroke(streams);
+        // An outline around the whole country: the districts cover the inner half of this line.
+        c.strokeStyle = "rgba(140,196,205,.6)"; c.lineWidth = 3 / zoom; c.stroke(country);
         const line = () => { c.strokeStyle = "#0a2433"; c.lineWidth = 1.1 / zoom; };
         c.fillStyle = css(plain); c.fill(others); line(); c.stroke(others);
         visited.forEach((path, i) => { c.fillStyle = css(rgb(plain, shades[i], ease(filled[i]))); c.fill(path); line(); c.stroke(path); });
