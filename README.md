@@ -1,5 +1,9 @@
 # Mirror Metrics
 
+**Live website: https://mirror-one-gilt.vercel.app/**
+
+Pushing to `main` on GitHub updates the live site through Vercel. After each push, open the live link and check the pages that changed on a phone and a desktop.
+
 An original editorial website for **Mirror Metrics Research and Consultancy Ltd**, built with Next.js App Router, TypeScript, React, Tailwind, local licensed photography, and the owner's supplied logo.
 
 The reviewed specification is [Mirror_Metrics_Codex_Website_Prompt.revised.md](Mirror_Metrics_Codex_Website_Prompt.revised.md). [Review notes](docs/BRIEF_REVIEW.md) explain the revisions; the supplied brief is preserved in [docs/ORIGINAL_BRIEF.md](docs/ORIGINAL_BRIEF.md).
@@ -65,7 +69,7 @@ See [CONTENT_EDITING.md](docs/CONTENT_EDITING.md). Configuration lives in `src/c
 
 ## GitHub and Vercel
 
-This is a local repository with no remote configured and no public deployment. Create an empty repository in the owner's GitHub account. With the owner's authenticated Git tooling, replace `OWNER` and `REPOSITORY` below:
+The site is already on GitHub and deployed at https://mirror-one-gilt.vercel.app/. The steps below are only needed to set up a new copy. Create an empty repository in the owner's GitHub account. With the owner's authenticated Git tooling, replace `OWNER` and `REPOSITORY` below:
 
 ```sh
 git add .

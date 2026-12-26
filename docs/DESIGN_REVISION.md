@@ -22,6 +22,7 @@ No text, images, code, clients or results were copied from these sites.
 
 - **Example study** (`study-journey.tsx`): one invented study followed from question to decision. It says on the page that the study and its numbers are invented.
 - **Sampling map** (`sampling-map.tsx`): visitors plan a national survey and see interviews and margins of error for each division. The calculations are real and tested in `tests/sampling.test.mjs`.
+- **Field trip map** (`field-route.tsx`): scrolling drives a team from Dhaka to Sylhet, Chattogram and the other divisions and home again, by road and river. At each stop two people hold an interview, that division's dots light up, and the count rises to 1,200. The page says the trip is an example. Route geometry is tested in `tests/route.test.mjs`.
 - **Video** (`loop-video.tsx`): silent, with a still first. One pause button works across the site and the choice is remembered.
 - **Type and colour**: Anek Bangla for headings and Hind Siliguri for text, so English and Bengali share one voice. Ink, teal and gold come from the logo.
 

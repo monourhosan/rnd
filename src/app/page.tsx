@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CallToAction, PhotoBlock, ScrollWords, TextLink } from "@/components/editorial";
+import { FieldRoute } from "@/components/field-route";
 import { HomeHero } from "@/components/home-hero";
 import { LatestNews } from "@/components/latest-news";
 import { LoopVideo, VideoToggle } from "@/components/loop-video";
@@ -25,6 +26,7 @@ export default function Home() {
 
     <StudyJourney />
     <SamplingMap />
+    <FieldRoute />
 
     <section className="service-index container" aria-labelledby="services-heading">
       <div className="section-head"><h2 id="services-heading">What do you need to understand?</h2><TextLink href="/services">All services</TextLink></div>

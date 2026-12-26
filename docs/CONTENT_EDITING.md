@@ -17,6 +17,7 @@
 | Homepage sections | `src/app/page.tsx` |
 | Homepage headline, scenes and the question each one asks | `src/components/home-hero.tsx` |
 | Example study on the homepage | `src/components/study-journey.tsx` |
+| Field trip map: stops, interview questions and road points | `src/content/route.ts` |
 | Census figures behind the sampling map | `src/content/divisions.ts` |
 | Original logo | `public/brand/logo-original.jpg` |
 

@@ -15,7 +15,7 @@ Accessed **26 December 2026** from Wikimedia Commons. The files were shortened, 
 
 A Creative Commons license covers copyright only. No releases from the people filmed were obtained, so review this footage before launch in the same way as the photographs. The site states that the footage is not Mirror Metrics fieldwork.
 
-Division outlines are from [geoBoundaries](https://www.geoboundaries.org/) (CC0).
+Division outlines are from [geoBoundaries](https://www.geoboundaries.org/) (CC0). Rivers on the field trip map are from [Natural Earth](https://www.naturalearthdata.com/) (public domain).
 
 ## Photographs
 
